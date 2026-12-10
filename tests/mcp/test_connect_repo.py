@@ -311,9 +311,9 @@ async def test_status_query_without_repo(pool, admin_token):
     assert "connect_repo" in out["next_step"]
     assert await _version(pool, pid) == 1
 
-    await _connect(pool, admin_token, {"project_id": pid, "repo": "umbrella-org/plexus"})
+    await _connect(pool, admin_token, {"project_id": pid, "repo": "umbrella-org/wiki"})
     out = await _connect(pool, admin_token, {"project_id": pid})
-    assert out["repo"] == "umbrella-org/plexus"
+    assert out["repo"] == "umbrella-org/wiki"
     assert out["status"] == "app_missing"
     assert await _version(pool, pid) == 2
 

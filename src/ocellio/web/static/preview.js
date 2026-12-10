@@ -1,5 +1,5 @@
-// ocellio UX wave D — hover preview cards on entity links (plexus ADR
-// vq4g5mb5qxsgu4gxgo0x). Delegated listener, 300 ms hover intent, request
+// ocellio UX wave D — hover preview cards on entity links (v1 design
+// decision). Delegated listener, 300 ms hover intent, request
 // generation guard, one reused popover, per-page cache. CSP-clean and
 // XSS-safe: content built with createElement/textContent only.
 (function () {

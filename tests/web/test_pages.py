@@ -127,7 +127,7 @@ async def test_graph_and_shares_pages_render(client_factory, seed_user, mint_ses
 @pytest.mark.asyncio
 @pytest.mark.german_ui
 async def test_graph_page_v1_layout(client_factory, seed_user, mint_session):
-    """v1 parity (plexus graph.ts renderGraphPage): viewport-locked flex layout,
+    """v1 parity (v1 graph.ts renderGraphPage): viewport-locked flex layout,
     150px legend (Graph heading, Context select defaulting to 'all', 14 kind
     checkboxes with TYPE_COLORS swatches, Meta section), D3 stage + tooltip,
     vendored d3 — all CSP-clean (no inline style=, no inline <script>)."""

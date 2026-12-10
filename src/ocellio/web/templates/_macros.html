@@ -1,6 +1,6 @@
 {% macro csrf_field(token) %}<input type="hidden" name="csrf_token" value="{{ token }}">{% endmacro %}
 {% macro kind_badge(kind) %}<span class="kind kind-{{ (kind or 'none') | lower }}">{{ kind or 'node' }}</span>{% endmacro %}
-{# v1 kindBadge/contextBadge (plexus src/ui/layout.ts) share this markup; the
+{# v1 kindBadge/contextBadge (v1 src/ui/layout.ts) share this markup; the
    slug is computed server-side (strip [^a-z_-], kind→'concept'/ctx→'privat'). #}
 {% macro v1_badge(label, slug) %}<span class="badge badge-{{ slug }}">{{ label }}</span>{% endmacro %}
 {# v1 statusBadge (layout.ts): extra badge-status class; rendered only when

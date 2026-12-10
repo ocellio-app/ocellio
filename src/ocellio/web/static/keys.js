@@ -1,4 +1,4 @@
-// ocellio UX wave A — keyboard browsing (plexus ADR vq4g5mb5qxsgu4gxgo0x).
+// ocellio UX wave A — keyboard browsing (v1 design decision).
 // j/k move real focus over Wissen hits / connection rows / provenance links
 // (Enter then follows natively), Backspace goes back, Escape dismisses the
 // cursor; [ / ] walk a supersedes chain on the entity page. CSP-clean external

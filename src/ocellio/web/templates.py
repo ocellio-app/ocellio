@@ -26,7 +26,7 @@ _TEMPLATES_DIR = Path(__file__).parent / "templates"
 # query does NOT bust the cache — but the PATH is always part of the key, so a
 # new version = a brand-new path CF has never cached = a guaranteed fresh fetch.
 # mount_web() mounts StaticFiles at /assets/<ASSET_V>. Bump on any CSS/JS change.
-ASSET_V = "r87-neutral"
+ASSET_V = "r88-v1-notes"
 
 # The former app.css, split by responsibility (a39). The order keeps the cascade
 # identical to the unsplit file, so it is defined once here: base.html and

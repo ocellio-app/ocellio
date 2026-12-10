@@ -435,7 +435,7 @@ async def passkey_login_begin(
 
     No user enumeration is possible (no identifier is ever supplied).
 
-    v1 'passkey' confirm mode (plexus src/routes/auth.ts auth/start): while a
+    v1 'passkey' confirm mode (v1 src/routes/auth.ts auth/start): while a
     valid pending-auth cookie is present (token already accepted), the options
     instead carry allowCredentials for EXACTLY the pending user's passkeys and
     the challenge is saved BOUND to that user — finish then requires the

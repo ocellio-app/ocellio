@@ -1,8 +1,8 @@
 """
 ocellio.auth.pending — server-side pending-auth state for token-login onboarding.
 
-v1 (plexus src/routes/auth.ts) stored the pending user id directly in a
-5-minute cookie (plexus_pending_auth).  ocellio keeps the state server-side
+v1 (src/routes/auth.ts) stored the pending user id directly in a
+5-minute cookie.  ocellio keeps the state server-side
 following the webauthn_challenges pattern:
 
 - The ocellio_pending cookie holds an opaque pa_ token (35 chars, same

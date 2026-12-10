@@ -1,7 +1,7 @@
 -- ====================================================================
 -- 0017_pending_auth.sql — v1-parity token-login onboarding (additive).
--- v1 (plexus) kept the pending-auth user id in a 5-minute cookie
--- (plexus_pending_auth); ocellio keeps the state server-side following
+-- v1 kept the pending-auth user id in a 5-minute cookie;
+-- ocellio keeps the state server-side following
 -- the webauthn_challenges pattern: the cookie holds an opaque pa_ token,
 -- only its SHA-256 hash is stored, fixed 5-minute TTL, single-use
 -- consume via DELETE … RETURNING (no renewal).

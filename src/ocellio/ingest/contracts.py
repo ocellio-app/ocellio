@@ -16,7 +16,7 @@ class KindContract:
     required_edge_relations: tuple[str, ...] = ()
 
 
-# document_type values observed in real document entities + the plexus enum.
+# document_type values observed in real document entities + the v1 enum.
 # Conservative: enum-checked only when present, never required (MCP backlog).
 _DOCUMENT_TYPES = (
     "runbook", "prd", "post-mortem", "pre-mortem", "adr-notes",
