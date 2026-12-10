@@ -1,0 +1,65 @@
+/* layout.css — S5-A shell: grid tokens, top/bottom nav, page frame.
+   Grid contract (spec §4): .shell = content column; spacing ONLY via --sp-*. */
+:root {
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --shell-max: 1200px; --topnav-h: 56px; --bottomnav-h: 58px;
+}
+.shell { max-width: var(--shell-max); margin: 0 auto; padding: 0 var(--sp-4); }
+@media (min-width: 768px) { .shell { padding: 0 var(--sp-5); } }
+
+.topnav { position: sticky; top: 0; z-index: 41; /* 41: above .bottomnav (40), so the mobile account sheet covers the bar */ display: flex; align-items: center;
+  gap: var(--sp-4); height: var(--topnav-h); padding: 0 var(--sp-5);
+  background: var(--surface, #fff); border-bottom: 1px solid var(--border, #e2e0dc); }
+.topnav-tabs { display: flex; gap: var(--sp-2); }
+.topnav .nav-tab { display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3); border-radius: 8px; text-decoration: none; }
+.topnav .nav-tab.is-active { background: var(--accent-soft, #efe7ff);
+  color: var(--link, #6b46ff); font-weight: 600; }
+.topnav .search-pill { margin-left: auto; }
+/* Brand: the app.css brand rules are scoped to the old `.nav`, so re-anchor the
+   mark size + wordmark under `.topnav` (the mark SVG has only a viewBox — without
+   an explicit size it would fall back to the 300px default replaced-box size). */
+.topnav .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+.topnav .brand-mark { width: 26px; height: 26px; display: block; flex: none; }
+.topnav .brand-word { font-family: var(--font-display); font-weight: 700;
+  font-size: 1.06rem; color: var(--fg); letter-spacing: -0.02em; }
+.acct-menu { position: absolute; right: 0; top: calc(100% + 6px); width: 280px;
+  max-width: calc(100vw - 2 * var(--sp-4)); }
+
+.bottomnav { display: none; }
+@media (max-width: 767px) {
+  .topnav-tabs, .topnav .search-pill { display: none; }
+  .bottomnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: flex; height: var(--bottomnav-h);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface, #fff); border-top: 1px solid var(--border, #e2e0dc); }
+  .bn-tab { flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 2px; min-height: 44px; font-size: 11px;
+    color: var(--muted, #888); text-decoration: none; background: none; border: 0; }
+  .bn-tab.is-active { color: var(--link, #6b46ff); font-weight: 700; }
+  body { padding-bottom: calc(var(--bottomnav-h) + var(--sp-4)); }
+  /* Account menu as a bottom sheet over the bottom nav */
+  .acct-menu { position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+    width: auto; max-width: none; border-radius: 16px 16px 0 0;
+    box-shadow: 0 -6px 24px rgba(0,0,0,.25); }
+}
+
+/* M1 (review Puls v2.1): while main's rise animation runs, main is a
+   stacking context + containing block — a fixed bottom sheet (.sel-panel)
+   opened meanwhile would anchor wrongly and slip under the
+   bottom nav. Open menu panel in main → end the animation immediately
+   (end state identical to fill-mode both). */
+main:has([data-menu-panel]:not([hidden])) { animation: none; }
+
+/* Menu B (task 06b09312): grouped account menu — group labels, a separator
+   before help / language / sign out, and a scrollable sheet on phones. */
+.acct-menu .acct-who { display: flex; flex-direction: column; gap: 2px;
+  padding: var(--sp-2) var(--sp-3) var(--sp-3); margin-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--border, #e2e0dc); }
+.acct-who b { font-size: 14px; font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
+.acct-who span { font-size: 12px; color: var(--muted); }
+.acct-menu .menu-sep { height: 1px; margin: var(--sp-2, 8px) 0; background: var(--border, #e2e0dc); }
+.acct-menu { max-height: calc(100dvh - 72px); overflow-y: auto; }
+@media (max-width: 767px) {
+  .acct-menu { max-height: 82dvh; padding-bottom: calc(var(--sp-3, 12px) + env(safe-area-inset-bottom)); }
+}

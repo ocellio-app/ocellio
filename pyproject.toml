@@ -1,0 +1,71 @@
+[project]
+name = "ocellio"
+version = "2.0.0b1"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "asyncpg>=0.30",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.14.2",
+    "uuid7>=0.1.0",
+    "httpx>=0.27",
+    "python-multipart>=0.0.31",
+    "cryptography>=50",
+    "webauthn>=3,<4",
+    "mcp>=1.28.1,<2",
+    # Transitive via mcp[crypto]; floor for the 2026-09-30 advisory series
+    # (HS/asymmetric key confusion, BOM bypass, empty HMAC keys, ...).
+    "pyjwt>=2.15.1",
+    "uvicorn>=0.30",
+    "jinja2>=3.1",
+    "markdown-it-py>=3.0",
+    "pygments>=2.18",
+    "babel>=2.16",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "testcontainers[postgres]>=4.8",
+    "ruff>=0.7",
+    # Transitive via testcontainers/docker; floor for the 2026-09-30
+    # urllib3 advisories (proxy TLS config, unbounded chunk-size line).
+    "urllib3>=2.8",
+]
+# Browser test net (Release T): only for tests/e2e and scripts/screenshots.py,
+# installed into its own venv — the dev venv and the prod image stay without
+# Playwright/Chromium (tests/test_e2e_isolation.py).
+e2e = [
+    "pytest-playwright>=0.7",
+]
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# S4: ship the web shell's Jinja2 templates + vendored static assets (D3, CSS, JS)
+# in the wheel/image. mount_web() resolves these relative to the installed package
+# dir, so they must be packaged — tests use pythonpath=src and would not catch a
+# gap at request time; tests/test_packaging.py guards these globs against the tree.
+[tool.setuptools.package-data]
+"ocellio.web" = ["templates/*.html", "static/*", "static/fonts/*.woff2",
+                 "static/icons/*.svg", "locales/*/LC_MESSAGES/*.po"]
+"ocellio.seeds" = ["skills/*.md"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["src"]
+# tests/e2e needs the e2e extra + Chromium: never part of the default run,
+# collected only when named explicitly (`pytest tests/e2e`). The rest of the
+# list are pytest's own defaults, which this setting would otherwise replace.
+norecursedirs = ["e2e", "*.egg", ".*", "_darcs", "build", "CVS", "dist",
+                 "node_modules", "venv", "{arch}"]
+markers = ["e2e: browser smoke test against the seeded live stack (tests/e2e)",
+           "german_ui: the test pins German UI texts (locale + language cookie, task 06b09311)"]
+
+[tool.ruff]
+line-length = 100

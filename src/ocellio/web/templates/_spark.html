@@ -1,0 +1,4 @@
+{# _spark.html — sparkline (pulse v3, spec §4.3): 14 day bars, oldest on the left.
+   Heights as h-N classes from a shared scale (pulse_tiles), the last
+   two days with is-recent. No inline styles (CSP). #}
+{% macro sparkline(bars) %}<span class="spark" role="img" aria-label="{{ _("Activity of the last 14 days") }}">{% for b in bars %}<span class="spark-bar {{ b.h_class }}{% if b.recent %} is-recent{% endif %}"></span>{% endfor %}</span>{% endmacro %}

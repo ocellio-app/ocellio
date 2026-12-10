@@ -1,0 +1,36 @@
+name: Beta feedback
+description: Tell us how the public beta works for you.
+title: "Beta feedback: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying the ocellio beta. A few lines are enough.
+        Please leave out tokens, passwords and anything confidential from your own entries.
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try?
+      description: For example the quickstart, connecting an agent, sharing an entry.
+    validations:
+      required: true
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked, and what did not?
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Model and client
+      description: For example "Claude Code", "Codex CLI", "a local model with OpenCode".
+  - type: input
+    id: setup
+    attributes:
+      label: Where does ocellio run?
+      description: For example "Docker on a laptop", "a server behind a reverse proxy".
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would make you keep using it?

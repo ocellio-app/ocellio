@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% from "_ego.html" import ego %}
+{# Connection row (spec §5.5 no. 7): the link is a direct child of the row
+   (keys.js ".connection-row > a.conn-link"); the data attributes feed the
+   ⌘K neighbours. The ⓘ opens the bottom sheet (touch replacement for the hover preview). #}
+{% macro conn_rows(g, qs) %}
+{% for row in g.rows %}
+<div class="connection-row conn-row" data-peer-id="{{ row.peer_id }}" data-peer-title="{{ row.peer_title }}" data-relation="{{ row.rel_key or row.relation }}"{% if row.phrase %} data-phrase="{{ row.phrase }}"{% endif %} data-direction="{{ row.direction }}" data-peer-kind="{{ row.peer_kind }}">
+  <a class="conn-link" href="/entities/{{ row.peer_id }}{{ qs }}">
+    <span class="kb k-{{ row.peer_slug }}" aria-hidden="true">{{ row.peer_initial }}</span>
+    <span class="conn-main">
+      <span class="conn-title"><span class="conn-dir" aria-hidden="true">{{ "→" if row.direction == "out" else "←" }}</span><span class="sr-only">{{ _("outgoing:") if row.direction == "out" else _("incoming:") }}</span> <bdi>{{ row.peer_title }}</bdi>{% if row.cross_project %} <span class="xbadge pjb-{{ row.cross_project.pj_idx }}">⇄ {{ row.cross_project.title }}</span>{% endif %}</span>
+      <span class="conn-meta">{{ row.peer_kind or 'node' }}{% if row.peer_status != 'active' %} · {{ row.peer_status }}{% endif %}{% if row.who %} · {{ row.who }}{% endif %} · <time datetime="{{ row.when_iso }}">{{ row.when }}</time></span>
+    </span>
+    <span class="conn-chev" aria-hidden="true">›</span>
+  </a>
+  <button type="button" class="sheet-trigger" data-peer-id="{{ row.peer_id }}" aria-label="{{ _("Preview: %(title)s", title=row.peer_title) }}">ⓘ</button>
+</div>
+{% endfor %}
+{% endmacro %}
+{% block title %}{{ entity.title }} — ocellio{% endblock %}
+{% block body_class %}doc{% endblock %}
+{# Secret gate: render data-entity-* (the "recently viewed" marker that knowledge.js
+   reads) ONLY for non-secrets. Without data-entity-id knowledge.js pushes
+   nothing into localStorage — the secret title would otherwise be persisted there. The
+   client cannot reliably recognise is_secret itself (is_secret_kind lives
+   in the server scope), so this is the only gate. #}
+{% block body_data %}{% if not is_secret %} data-entity-id="{{ entity.id }}" data-entity-title="{{ entity.title }}" data-entity-kind="{{ entity.kind }}"{% endif %}{% endblock %}
+
+{% block content %}
+{# Entity page Pulse v3 (spec §5.5): breadcrumbs, on the left the article card
+   (badges, title, meta, body, attributes, connections with filter, history,
+   share), on the right sticky neighbourhood, provenance and "as of" hint. On mobile
+   single column, the right column slides below the article. Connections, trail
+   and history keep their data attributes (cmdk neighbours, keys.js). Read-only
+   except for the share button. #}
+<div class="ed-page shell">
+  <div class="ed-crumbs"><span class="ph-crumb">
+    {%- if breadcrumb -%}
+    <a class="crumb-back" href="/entities/{{ breadcrumb[0].id }}{{ asof_qs }}">← {{ breadcrumb[0].title }}</a>
+    {%- for c in breadcrumb[1:] %}<span class="crumb-sep" aria-hidden="true">›</span><a class="crumb-link" href="/entities/{{ c.id }}{{ asof_qs }}">{{ c.title }}</a>{% endfor %}
+    {%- elif project -%}
+    <a class="crumb-back" href="/projects/{{ project.id }}">← {{ project.title }}</a>
+    {%- else -%}
+    <a class="crumb-back" href="/entities">{{ _("← Knowledge") }}</a>
+    {%- endif -%}
+    <span class="crumb-sep crumb-tail" aria-hidden="true">›</span><span class="crumb-cur crumb-tail" title="{{ entity.title }}" dir="auto">{{ entity.title }}</span>
+  </span></div>
+
+  {% if as_of_label %}
+  <div class="asof-banner">{% trans when=as_of_label %}State <strong>{{ when }}</strong>. Node fields and the project assignment show today's state.{% endtrans %} <a href="/entities/{{ entity.id }}">{{ _("back to now") }}</a></div>
+  {% endif %}
+
+  <div class="ed-cols">
+  <article class="ed-article">
+    <div class="doc-badges">
+      {# Round kind badge from one source: .kb (explorer.css, loads everywhere). #}
+      <span class="kbadge kind-pill k-{{ entity.kind_slug }}"><span class="kb k-{{ entity.kind_slug }}" aria-hidden="true">{{ entity.kind_initial }}</span><span class="kind-pill-t">{{ entity.kind or 'node' }}</span></span>
+      <span class="ctx-badge">{{ entity.context }}</span>
+      {# No project tag on itself (raw view of a project, ?raw=1). #}
+      {% if project and project.id != entity.id %}<a class="pj-tag pjb-{{ project.pj_idx }}" href="/projects/{{ project.id }}"><span class="pj-pt" aria-hidden="true"></span>{{ project.title }}</a>{% endif %}
+      {% if entity.status != 'active' %}<span class="status-badge">{{ entity.status }}</span>{% endif %}
+      {% if is_secret %}<span class="secret-flag">{{ _("secret, redacted") }}</span>{% endif %}
+      {% if is_new %}<span class="new-tag">{{ _("NEW since your visit") }}</span>{% endif %}
+    </div>
+
+    <h1 class="doc-title" dir="auto">{{ entity.title }}</h1>
+
+    <div class="doc-meta">
+      <span>{% if updated_by %}{% trans when=updated_label, who=updated_by %}updated <strong>{{ when }}</strong> by <strong>{{ who }}</strong>{% endtrans %}{% else %}{% trans when=updated_label %}updated <strong>{{ when }}</strong>{% endtrans %}{% endif %}</span>
+      {# The version link jumps to the history — only if there is one. #}
+      <span>{{ _("Version") }} {% if history %}<a class="doc-v" href="#history"><strong>v{{ entity.version }}</strong></a>{% else %}<strong>v{{ entity.version }}</strong>{% endif %}</span>
+      {# Counted like the graph panel and "well connected": every visible edge,
+         provenance included and named (acceptance a44, q3). #}
+      <span><span class="nw">{{ ngettext("%(num)s connection", "%(num)s connections", connection_count) }}{% if provenance_total %},{% endif %}</span>{% if provenance_total %} <span class="nw">{{ _("%(n)s of them provenance", n=provenance_total) }}</span>{% endif %} · <span class="nw">{{ _("%(n)s to other projects", n=cross_count) }}</span></span>
+    </div>
+
+    {% if origin_line %}
+    <div class="origin-row">
+      {% for o in origin_line %}<span>{{ o.verb }} <a href="/entities/{{ o.peer_id }}{{ asof_qs }}">{{ o.peer_title }}</a></span>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="doc-body markdown-body" dir="auto">
+      {% if is_secret %}<p class="muted">{{ _("🔒 Secret: the body cannot be viewed in the browser (only via MCP get_entity).") }}</p>
+      {% elif body %}{{ body_html|safe }}
+      {% else %}<p class="muted">{{ _("No body.") }}</p>{% endif %}
+    </div>
+
+    {% if not is_secret and has_attributes %}
+    <section class="doc-section">
+      <h2 class="doc-h">{{ _("Attributes") }}</h2>
+      <dl class="attr-list">
+        {% for a in attr_rows %}
+        <dt class="attr-key{% if a.raw %} attr-key-raw{% endif %}">{{ a.label }}</dt>
+        <dd class="attr-val">{{ a.value }}</dd>
+        {% endfor %}
+      </dl>
+    </section>
+    {% endif %}
+
+    <section class="doc-section ed-conns" id="verbindungen" aria-labelledby="verbindungen-h">
+      <div class="ed-h-row">
+        <h2 class="doc-h" id="verbindungen-h">{{ _("Connections") }} <span class="doc-h-n">{{ connection_count }}</span></h2>
+        {% if connection_count %}
+        <nav class="seg" aria-label="{{ _("Filter connections") }}">
+          {% for p in verb_pills %}<a class="seg-pill{% if p.key == verb %} is-on{% endif %}" href="{{ p.href }}"{% if p.key == verb %} aria-current="true"{% endif %}>{{ p.label }}</a>{% endfor %}
+        </nav>
+        {% endif %}
+      </div>
+      {% for g in groups %}
+      <div class="conn-group rf-{{ g.family }}">
+        {% if g.rows|length > 8 %}
+        <details{% if verb != 'alle' %} open{% endif %}>
+          <summary class="conn-group-h"><span class="rel-raw">{{ g.rel }}</span> <span class="conn-group-n">· {{ g.rows|length }}</span></summary>
+          {{ conn_rows(g, asof_qs) }}
+        </details>
+        {% else %}
+        <h3 class="conn-group-h"><span class="rel-raw">{{ g.rel }}</span> <span class="conn-group-n">· {{ g.rows|length }}</span></h3>
+        {{ conn_rows(g, asof_qs) }}
+        {% endif %}
+      </div>
+      {% endfor %}
+      {# Provenance counts too (q3): its own group, collapsed under "All" —
+         the chain is shown on the right in the provenance —, open under a filter. #}
+      {% if provenance_groups %}
+      <details class="conn-fold conn-prov"{% if verb != 'alle' %} open{% endif %}>
+        <summary>{{ _("Provenance (%(n)s)", n=provenance_count) }}</summary>
+        {% for g in provenance_groups %}
+        <div class="conn-group rf-{{ g.family }}">
+          <h3 class="conn-group-h"><span class="rel-raw">{{ g.rel }}</span> <span class="conn-group-n">· {{ g.rows|length }}</span></h3>
+          {{ conn_rows(g, asof_qs) }}
+        </div>
+        {% endfor %}
+      </details>
+      {% endif %}
+      {% if backlink_groups %}
+      <details class="backlinks"{% if verb != 'alle' %} open{% endif %}>
+        <summary>{{ _("Mentioned in (%(n)s)", n=backlink_count) }}</summary>
+        {% for g in backlink_groups %}
+        <div class="conn-group rf-{{ g.family }}">
+          <h3 class="conn-group-h"><span class="rel-raw">{{ g.rel }}</span> <span class="conn-group-n">· {{ g.rows|length }}</span></h3>
+          {{ conn_rows(g, asof_qs) }}
+        </div>
+        {% endfor %}
+      </details>
+      {% endif %}
+      {% if not groups and not backlink_groups and not provenance_groups %}
+      <p class="conn-empty">{{ verb_empty }}{% if verb != 'alle' %} <a class="conn-reset" href="{{ verb_reset }}">{{ _("Show all connections") }}</a>{% endif %}</p>
+      {% endif %}
+    </section>
+
+    {% if history %}
+    <section class="doc-section">
+      <h2 class="doc-h" id="history">{{ _("History of this entry") }} <span class="doc-h-n">{{ history|length }}</span></h2>
+      <div class="doc-history">
+        {% for h in history %}
+        <a class="hist-row hist-ev-{{ h.tone }}" href="{{ h.href }}" title="{{ _("Open in the graph at this point in time") }}">
+          <span class="hist-dot" aria-hidden="true"></span>
+          <span class="hist-main">
+            <span class="hist-head"><span class="hist-action">{{ h.action }}</span>{% if h.version %} <span class="hist-v">{{ h.version }}</span>{% endif %}</span>
+            {% if h.changed %}<span class="hist-keys">{{ h.changed }}</span>{% endif %}
+          </span>
+          <span class="hist-meta">{{ h.who }}<br><time datetime="{{ h.when_iso }}">{{ h.when }}</time></span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="doc-section doc-share" aria-labelledby="teilen-h">
+      <h2 class="sr-only" id="teilen-h">{{ _("Share") }}</h2>
+      <div class="share-bar">
+        <p class="share-bar-txt">{{ _("One-time read link; needs a step-up passkey.") }}</p>
+        {% if is_secret %}
+        <span class="muted">{{ _("Secrets cannot be shared.") }}</span>
+        {% else %}
+        <button type="button" id="share-entity-btn" class="share-bar-btn" data-entity-id="{{ entity.id }}">{{ _("Share (step-up passkey)") }}</button>
+        {% endif %}
+      </div>
+      {% if not is_secret %}
+      <p id="share-status" class="muted" hidden></p>
+      <div id="share-result" class="share-success" hidden></div>
+      <p id="share-error" class="alert-danger" role="alert" hidden></p>
+      {% endif %}
+    </section>
+  </article>
+
+  <aside class="ed-side" aria-label="{{ _("Surroundings of this entry") }}">
+    {# Ego graph ("neighbourhood"): open on desktop (spec §5.5), loads ego.js.
+       The ego shows only active nodes around an active focus — without one
+       of them no empty card (spec §6: hide right-hand blocks without
+       content), the connections on the left still count all. #}
+    {% if has_neighbours %}
+    <section class="ed-side-sec" aria-labelledby="nachbarschaft-h">
+      {# From 768 px a section label above the card like "Provenance" (the summary is
+         inactive there and only for screen readers); on the phone the summary
+         in the card carries the label and folds. #}
+      <h2 class="sec-label ed-ego-label" id="nachbarschaft-h">{{ _("Neighborhood") }}</h2>
+      <div class="ed-side-card ed-ego">{{ ego(entity.id, _("Neighborhood"), desktop_open=True, legend=_("center = this entity")) }}</div>
+    </section>
+    {% endif %}
+
+    {% if trail %}
+    <section class="ed-side-sec" aria-labelledby="provenienz-h">
+      <h2 class="sec-label" id="provenienz-h">{{ _("Provenance") }}</h2>
+      <div class="ed-side-card trail-card">
+        <ol class="trail">
+          {% for o in trail.origins %}
+          <li class="trail-row trail-origin" data-peer-id="{{ o.id }}" data-peer-title="{{ o.title }}"
+              data-peer-kind="{{ o.kind }}" data-relation="{{ o.relation }}" data-phrase="{{ o.verb }}"><span class="trail-verb">{{ o.verb }}</span><a href="/entities/{{ o.id }}{{ asof_qs }}">{{ o.title }}</a>{% if o.cross_project %} <span class="xbadge pjb-{{ o.cross_project.pj_idx }}">⇄ {{ o.cross_project.title }}</span>{% endif %}</li>
+          {% endfor %}
+          {% for n in trail.older %}
+          <li class="trail-row trail-older{% if n.branch %} trail-branch{% endif %}" data-peer-id="{{ n.id }}" data-peer-title="{{ n.title }}"
+              data-peer-kind="{{ n.kind }}" data-relation="supersedes" data-phrase="{{ _("supersedes") }}"{% if n.step %} data-trail-step="{{ n.step }}"{% endif %}><span class="trail-verb">{{ _("supersedes") }}</span><a href="/entities/{{ n.id }}{{ asof_qs }}">{{ n.title }}</a>{% if n.cross_project %} <span class="xbadge pjb-{{ n.cross_project.pj_idx }}">⇄ {{ n.cross_project.title }}</span>{% endif %}{% if n.status != "active" %}<span class="trail-status">{{ n.status }}</span>{% endif %}</li>
+          {% endfor %}
+          <li class="trail-row trail-current"><span class="trail-verb">{{ _("this one") }}</span><span class="trail-this" dir="auto">{{ entity.title }}</span></li>
+          {% for n in trail.newer %}
+          <li class="trail-row trail-newer{% if n.branch %} trail-branch{% endif %}" data-peer-id="{{ n.id }}" data-peer-title="{{ n.title }}"
+              data-peer-kind="{{ n.kind }}" data-relation="supersedes" data-phrase="{{ _("superseded by") }}"{% if n.step %} data-trail-step="{{ n.step }}"{% endif %}><span class="trail-verb">{{ _("superseded by") }}</span><a href="/entities/{{ n.id }}{{ asof_qs }}">{{ n.title }}</a>{% if n.cross_project %} <span class="xbadge pjb-{{ n.cross_project.pj_idx }}">⇄ {{ n.cross_project.title }}</span>{% endif %}{% if n.status != "active" %}<span class="trail-status">{{ n.status }}</span>{% endif %}</li>
+          {% endfor %}
+          {% for d in trail.descendants %}
+          <li class="trail-row trail-descendant" data-peer-id="{{ d.id }}" data-peer-title="{{ d.title }}"
+              data-peer-kind="{{ d.kind }}" data-relation="{{ d.relation }}" data-phrase="{{ d.verb }}"><span class="trail-verb">{{ d.verb }}</span><a href="/entities/{{ d.id }}{{ asof_qs }}">{{ d.title }}</a>{% if d.cross_project %} <span class="xbadge pjb-{{ d.cross_project.pj_idx }}">⇄ {{ d.cross_project.title }}</span>{% endif %}</li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="ed-side-card ed-hint" aria-label="{{ _("State view") }}">
+      <p>{% trans %}State view: every history entry opens the graph with <code>as_of</code> at that point in time.{% endtrans %}</p>
+      <form class="asof-form" method="get">
+        <input type="date" name="as_of" aria-label="{{ _("Choose the state date") }}" value="{{ as_of_date }}">
+        {% if verb != 'alle' %}<input type="hidden" name="verb" value="{{ verb }}">{% endif %}
+        <button type="submit" class="btn-ghost">{{ _("Show state") }}</button>
+      </form>
+    </section>
+  </aside>
+  </div>
+</div>
+{# Bottom sheet (task 5): a reusable <dialog> that sheet.js fills via
+   /api/entities/{id}/preview. Docked at the bottom on mobile (components.css),
+   on desktop a centred click fallback to hover preview/peek. #}
+<dialog class="sheet" aria-label="{{ _("Connection preview") }}">
+  <div class="sheet-panel">
+    <button type="button" class="sheet-close" aria-label="{{ _("Close") }}">×</button>
+    <div class="sheet-body"></div>
+  </div>
+</dialog>
+{% if not is_secret %}<script src="/assets/{{ asset_v }}/share.js"></script>{% endif %}
+<script src="/assets/{{ asset_v }}/sheet.js"></script>
+<script src="/assets/{{ asset_v }}/ego.js"></script>
+<script src="/assets/{{ asset_v }}/codecopy.js"></script>
+{# "Recently viewed": this page pushes itself via a data attribute into the
+   localStorage list that the knowledge page reads (progressive enhancement). #}
+<script src="/assets/{{ asset_v }}/knowledge.js"></script>
+{% endblock %}

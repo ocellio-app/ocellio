@@ -1,0 +1,81 @@
+/* settings.css: building blocks of the settings and admin pages that are not
+   in components.css (split at the 600-line limit, owner rule). Loads last. */
+
+/* ============================================================================
+   Tables: one component on every settings and admin page (owner 2026-12-08:
+   "bitte durchgehend das grid und design durchsetzen", spec 2026-07-21 §4).
+   Cells stay on one line: dates, IPs, numbers, badges and buttons never wrap.
+   Only the first (title) column and cells marked .wrap break; long technical
+   values end in "…". A table that is too wide scrolls inside .set-tbl or
+   .tbl-scroll instead of squeezing its columns.
+   ============================================================================ */
+table.entities td, table.shares td { white-space: nowrap; vertical-align: middle; }
+table.entities td:first-child, table.shares td:first-child,
+table.entities td.wrap, table.shares td.wrap { white-space: normal; min-width: 8rem; }
+td code, td button, td .btn, td .badge-current, td .kind, td .tag { white-space: nowrap; }
+td:first-child .mono { display: block; max-width: 26rem; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+td.ua { max-width: 18rem; }
+td .inline-form + .inline-form { margin-left: var(--sp-2); }
+/* A cell with several actions may put a button on the next row; each button
+   itself stays on one line. */
+table.entities td.actions { white-space: normal; }
+td.actions .inline-form { display: inline-flex; margin: 2px 0; }
+
+/* ---- Callout: points to the agent prompts where people set things up
+   (owner 2026-12-08: "prominent verbinden, so dass es wie in der Einrichtung
+   schnell gesehen wird"). Highlighted surface, one button. ---- */
+.set-callout { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5);
+  padding: var(--sp-4) var(--sp-5); margin-bottom: var(--sp-5);
+  background: var(--accent-soft); border: 1px solid transparent; border-radius: var(--r); }
+.set-callout-txt { flex: 1 1 22rem; min-width: 0; }
+.set-callout-txt strong { display: block; margin-bottom: var(--sp-1); font-family: var(--font-display);
+  font-size: 16px; font-weight: 600; color: var(--fg); }
+.set-callout-txt span { color: var(--muted); }
+.set-callout .btn { flex: none; min-height: 44px; display: inline-flex; align-items: center;
+  padding: 0 var(--sp-4); }
+
+/* Agent prompts: the copy button is the point of the page, so it shows without
+   hover (code.css reveals it on hover elsewhere). */
+.set-section .markdown-body pre .copy-btn { opacity: 1; }
+
+/* ---- Sign-in method (task 06b18320): three option cards; "Passkey only" in
+   red, with a warning and a confirmation when only one passkey exists. ---- */
+.signin-opts { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0; padding: 0; border: 0; }
+.signin-opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 12px; align-items: start;
+  min-height: 44px; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--panel); cursor: pointer; }
+.signin-opt input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); }
+.signin-opt b { font-weight: 600; color: var(--fg); }
+.signin-opt span { grid-column: 2; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.signin-opt:has(input:checked) { background: var(--raised); border-color: var(--faint2); }
+.signin-opt:has(input:disabled) { cursor: not-allowed; opacity: .7; }
+.signin-opt.is-danger b { color: var(--danger); }
+.signin-opt.is-danger input { accent-color: var(--danger); }
+.signin-warn { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--danger) 12%, var(--panel)); font-size: 13.5px; }
+.signin-warn p { margin: 0 0 var(--sp-2); }
+.signin-warn b { color: var(--danger); }
+.signin-warn .chk { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.signin-warn .chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--danger); }
+
+/* ---- About (task 06b1aa53, mockup 2026-12-10): label/value lists, the state
+   as a dot before the text (no coloured frames), admin cards in a grid. ---- */
+.ab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--sp-4); margin-top: var(--sp-4); align-items: start; }
+.ab-grid > .set-section, .ab-grid > .set-section + .set-section { margin: 0; }
+.ab-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px;
+  margin: var(--sp-3) 0 0; font-size: 14px; }
+.ab-dl dt { color: var(--muted); }
+.ab-dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ab-dl dd a { text-decoration: underline; text-underline-offset: 2px; }   /* axe link-in-text-block */
+.ab-st { display: inline; }
+.ab-st::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px;
+  vertical-align: 1px; border-radius: 50%; background: var(--faint2); box-sizing: border-box; }
+.ab-st.ok::before { background: var(--ok); }
+.ab-st.warn::before { background: #b7791f; }   /* amber, as in the mockup */
+.ab-st.off::before { background: transparent; border: 1px solid var(--faint2); }
+.ab-hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.ab-hero b { font: 600 22px/1.2 var(--font-display); color: var(--fg); }
+.ab-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.ab-actions .btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--sp-4); }

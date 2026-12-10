@@ -1,0 +1,281 @@
+/* ============================================================================
+   ocellio — Pulse v3 (a41, spec 2026-09-29 §4–§5.1): header row with filter
+   dropdowns, new-since-you counter, project tiles with sparkline, single-project
+   feed with expanders, right column. Tokens only (tokens.css), no hex
+   literals except the white/shadow values of the spec. Data-driven measures via
+   the step classes h-N/conf-N/w-N and the project color via pjb-N →
+   --pj-cur (components.css), never via inline style (CSP).
+   Loads before layout.css/components.css; all classes here are their own (pv-,
+   tile, ctr-, fx-, nb-), so no rule there is overridden.
+   Mobile (< 768 px) single column, touch targets ≥ 44 px; prefers-reduced-motion
+   without pulse animation and without transitions.
+   ============================================================================ */
+
+/* ---- Frame: header row, section label, card --------------------------- */
+.pv-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px;
+  margin: 24px 0 18px; }
+.pv-head h1 { margin: 0; }
+.pv-since { margin: 0; font-size: 13px; color: var(--muted); }
+.pv-since b { color: var(--fg); font-weight: 600; }
+.pv-filters { position: relative; margin-left: auto; display: flex; gap: 6px; }
+.pv-label { display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.pv-label-link { margin-left: auto; font-size: 12px; font-weight: 600;
+  text-transform: none; letter-spacing: 0; color: var(--link); }
+.pv-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+
+/* ---- Filter-Dropdowns (no-JS: <details>) -------------------------------- */
+.pv-dd { position: static; }
+.pv-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+  color: var(--muted); font-size: 12px; cursor: pointer; list-style: none;
+  white-space: nowrap; transition: border-color .15s; }
+.pv-pill::-webkit-details-marker { display: none; }
+.pv-pill:hover { border-color: var(--faint2); }
+.pv-pill.is-on { color: var(--fg); border-color: var(--accent-border); background: var(--accent-soft); }
+.pv-dd[open] > .pv-pill { border-color: var(--faint2); }
+/* The panel hangs on .pv-filters (right-aligned to the page edge), not on the
+   pill — so on mobile it never sticks out to the left of the viewport. */
+.pv-dd-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 45;
+  width: 260px; max-width: calc(100vw - 32px); max-height: 60vh; overflow-y: auto;
+  padding: 6px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r); box-shadow: var(--shadow); }
+.pv-dd-item { display: block; padding: 7px 10px; border-radius: 8px; font-size: 13px;
+  color: var(--fg); text-decoration: none; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.pv-dd-item:hover { background: var(--raised); color: var(--fg); }
+.pv-dd-item.is-active { background: var(--accent-soft); color: var(--link); font-weight: 600; }
+
+/* ---- New-since-you counter ------------------------------------------------ */
+.pv-counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px; margin: 0 0 22px; }
+.ctr { position: relative; overflow: hidden; display: flex; flex-direction: column;
+  gap: 2px; min-width: 0; padding: 14px 16px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--r); color: var(--fg);
+  text-decoration: none; transition: border-color .15s; }
+.ctr-created { --ctr-c: var(--ev-created); }
+.ctr-linked { --ctr-c: var(--ev-linked); }
+.ctr-action { --ctr-c: var(--accent); }       /* Review: waits for you (decision 06b17bf7) */
+.ctr-project { --ctr-c: var(--pj-cur, var(--faint2)); }
+a.ctr:hover { border-color: var(--faint2); color: var(--fg); }
+.ctr-n { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1;
+  letter-spacing: -.02em; color: var(--ctr-c); margin-bottom: 4px; }
+.ctr.is-zero .ctr-n { color: var(--faint2); }
+.ctr-label { font-size: 13px; font-weight: 600; line-height: 1.35; }
+.ctr-sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+
+/* ---- Project tiles ---------------------------------------------------- */
+.pv-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px; margin: 0 0 24px; }
+.tile { display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  padding: 12px 14px 10px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r); color: var(--fg); text-decoration: none;
+  transition: border-color .15s; }
+.tile:hover { border-color: var(--faint2); color: var(--fg); }
+.tile.is-sel { border-color: var(--faint2); background: var(--raised);
+  box-shadow: 0 8px 24px -14px rgba(16, 42, 67, .4); }
+.tile-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pj-pt { flex: none; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--pj-cur, var(--faint2)); }
+.tile-title { min-width: 0; font-size: 13.5px; font-weight: 700; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.new-badge { flex: none; margin-left: auto; padding: 2px 6px; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent); font-family: var(--font-display);
+  font-weight: 700; font-size: 10px; line-height: 1.3; animation: pulse 2s infinite; }
+@keyframes pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent); }
+  to { box-shadow: 0 0 0 10px color-mix(in oklab, var(--accent) 0%, transparent); }
+}
+.tile-last { display: flex; gap: 4px; min-width: 0; font-size: 11.5px; line-height: 1.35;
+  color: var(--muted); white-space: nowrap; }
+.tile-last-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tile-last-rel { flex: none; }
+.tile-tasks { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11px;
+  color: var(--muted); }
+.tile-segbar { flex: none; display: inline-flex; gap: 1px; width: 56px; height: 6px;
+  border-radius: 3px; overflow: hidden; background: var(--line2); }
+.tile-segbar .segbar-seg { height: 100%; }
+.tile-tasks-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 10.5px; color: var(--muted); }
+.mini-tag { max-width: 100%; padding: 0 4px; border: 1px solid var(--line); border-radius: 4px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* "No project": muted, without color, without GitHub/tasks (spec §5.1 no. 3). */
+.tile-orphan { border-style: dashed; }
+.tile-orphan .tile-title { color: var(--muted); font-weight: 600; }
+.tile-quiet { display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  min-height: 44px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--r);
+  color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: border-color .15s; }
+.tile-quiet span { font-size: 12px; color: var(--link); }
+.tile-quiet:hover { border-color: var(--faint2); color: var(--fg); }
+
+/* Sparkline (§4.3): 14 bars, height h-N, at least 2 px; the last two
+   days in accent color, otherwise the selected tile in project color. */
+.spark { display: flex; align-items: flex-end; gap: 2px; height: 26px; }
+.spark-bar { flex: 1; min-height: 2px; border-radius: 1px 1px 0 0; background: var(--spark-idle); }
+.spark-bar.is-recent { background: var(--accent); }
+.tile.is-sel .spark-bar:not(.is-recent) { background: var(--pj-cur, var(--spark-idle)); }
+
+/* ---- Two columns -------------------------------------------------------- */
+.pv-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+@media (min-width: 768px) {
+  .pv-cols { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+}
+.pv-main { min-width: 0; scroll-margin-top: calc(var(--topnav-h, 56px) + 12px); }
+.pv-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+/* ---- Feed: row = <details>, expand panel ---------------------------- */
+.pv-feed { padding: 6px 8px; }
+.fx-day { margin: 12px 8px 2px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--faint); }
+.fx-day:first-child { margin-top: 4px; }
+.feed-x { border-radius: 8px; }
+.fx-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px;
+  align-items: center; min-height: 44px; padding: 8px; border-radius: 8px;
+  cursor: pointer; list-style: none; }
+.fx-row::-webkit-details-marker { display: none; }
+.fx-row:hover { background: var(--raised); }
+.ev-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+  font-size: 14px; color: var(--fg); background: var(--ev-other-soft); }
+.ev-created { background: var(--ev-created-soft); }
+.ev-updated { background: var(--ev-updated-soft); }
+.ev-linked { background: var(--ev-linked-soft); }
+.ev-pushed { background: var(--ev-pushed-soft); }
+.fx-text { min-width: 0; font-size: 14px; line-height: 1.4; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.fx-first { color: var(--link); }
+.fx-more { color: var(--muted); }
+.new-dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px;
+  border-radius: 50%; background: var(--accent); vertical-align: middle; }
+.fx-rel { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.fx-chev { display: inline-block; color: var(--faint); transition: transform .15s; }
+.feed-x[open] .fx-chev { transform: rotate(180deg); }
+.fx-panel { display: flex; flex-direction: column; gap: 8px; margin: 0 8px 8px 48px;
+  padding: 10px 12px; border-radius: 8px; background: var(--raised); font-size: 13px; }
+.fx-src { margin: 0; font-size: 11px; color: var(--muted); }
+.fx-item { display: flex; flex-direction: column; gap: 6px; }
+.fx-item-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px;
+  align-items: center; }
+.fx-item-title { min-width: 0; overflow-wrap: anywhere; }
+.kpill { margin-left: 4px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.fx-edges { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.fx-nbs { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 12px; }
+.fx-nbs:empty { display: none; }
+.nb-chip { position: relative; display: inline-flex; align-items: center; gap: 5px;
+  max-width: 100%; min-width: 0; padding: 2px 8px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--panel); font-size: 12px; }
+.nb-chip a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-skel { width: 60px; height: 20px; border-radius: 6px; background: var(--line2); }
+.rel-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase;
+  color: var(--muted); }
+/* The label keeps its width; only the title may truncate (app.css sets
+   min-width: 0 for all children, otherwise "MENTIONS" would run into the link). */
+.nb-chip .rel-label { flex: none; }
+/* White on darkened project color: on --pj-0/1/4 itself white only reached
+   3.2–3.8:1 (spec §6 demands 4.5:1); 82 % + black gives ≥ 5:1. */
+.xbadge { flex: none; padding: 0 5px; border-radius: 3px;
+  background: color-mix(in oklab, var(--pj-cur, var(--faint2)) 82%, #000);
+  color: #fff; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.xbadge.pjb-3 { background: var(--pj-cur); color: var(--navy); }   /* spec §4.3: 4.8:1 */
+.fx-more-link { font-size: 12px; }
+.fx-more-txt { font-size: 12px; color: var(--muted); }
+.fx-foot { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 12px; }
+.fx-explorer { font-weight: 600; }
+.fx-older { margin: 6px 8px 4px; font-size: 12px; color: var(--muted); }
+/* The link sits in muted text: underline it (axe link-in-text-block). */
+.fx-older a { text-decoration: underline; }
+.pv-empty { margin: 8px; font-size: 13px; color: var(--muted); }
+
+/* ---- Right column ------------------------------------------------------ */
+.pv-decide { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  background: var(--accent-soft); border: 1px solid transparent;
+  border-radius: var(--r); font-size: 13px; }
+.dec-row { display: grid; grid-template-columns: minmax(0, 1fr) 60px; gap: 8px; align-items: center; }
+.dec-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dec-bar { height: 6px; border-radius: 999px; background: var(--panel); overflow: hidden; }
+.dec-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.pv-cta { font-size: 12px; font-weight: 600; }
+.pv-empty-side { margin: 0; color: var(--muted); }
+.pv-between { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
+.btw-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px;
+  align-items: center; font-size: 12.5px; }
+.btw-glyph { display: flex; align-items: center; gap: 3px; }
+.btw-line { width: 14px; height: 1px; background: var(--faint2); }
+.btw-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.btw-txt, .btw-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btw-meta { font-size: 11.5px; color: var(--muted); }
+.pv-stats { padding: 4px 4px 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.pv-stat { white-space: nowrap; }
+
+/* ---- Focus (keyboard) ---------------------------------------------------- */
+.pv a:focus-visible, .pv-pill:focus-visible, .fx-row:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px; }
+.fx-row:focus-visible { outline-offset: -2px; }
+
+/* ---- Mobile (< 768 px): single column, touch targets ≥ 44 px ------------------ */
+@media (max-width: 767px) {
+  .pv-head { margin-top: 16px; }
+  .pv-filters { margin-left: 0; width: 100%; }
+  .pv-pill { min-height: 44px; padding: 0 14px; font-size: 13px; }
+  .pv-dd-item { display: flex; align-items: center; min-height: 44px; }
+  .pv-counters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ctr { padding: 12px 14px; }
+  .ctr-n { font-size: 24px; }
+  /* Two lines instead of ellipsis: counter 2 names its target here ("of which 4 in
+     Pulse dashboard", sign-off a43) — truncated, exactly the name would vanish. */
+  .ctr-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    white-space: normal; }
+  .pv-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  /* Compact tile like the mobile sketch (ideas 1e): title + badge,
+     sparkline, task bar across the full width. "What changed last" and the tags
+     are dropped (cut off at 153 px anyway), the task short line stays
+     for screen readers — so the history starts a screen height earlier. */
+  .tile { gap: 7px; padding: 10px 12px; }
+  .tile-last, .tile-tags { display: none; }
+  .tile-segbar { flex: 1; width: auto; }
+  .tile-tasks-txt { position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Two columns are narrow: the tile title may wrap to two lines,
+     otherwise the ellipsis swallows exactly the name that matters. */
+  .tile-head { align-items: flex-start; }
+  .tile-title { display: -webkit-box; -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2; white-space: normal; }
+  .tile-head .pj-pt { margin-top: 5px; }
+  /* Feed row on three lines like the mobile sketch (ideas 1e): "actor verb",
+     below it the title (at most two lines), below that the time in small —
+     the time column on the right otherwise left the title hardly any room. */
+  .fx-row { grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px;
+    align-items: start; padding: 8px 4px; }
+  .fx-row .ev-ico { grid-row: span 2; }
+  .fx-text { white-space: normal; }
+  .fx-dash { display: none; }
+  .fx-what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    overflow: hidden; }
+  .fx-rel { grid-column: 2; font-size: 11.5px; }
+  .fx-panel { margin-left: 4px; margin-right: 0; }
+  .fx-foot a, .fx-more-link, .pv-cta, .pv-label-link, .fx-item-title a, .fx-older a,
+  .pv-empty a {
+    display: inline-flex; align-items: center; min-height: 44px; }
+  /* "Peek ▸" is narrower than 44 px (review RC). */
+  .fx-foot .fx-peek { min-width: 44px; justify-content: center; }
+  /* "Between projects": the two title links of a row may wrap,
+     each is itself 44 px tall — the row height alone did not help the link. */
+  .btw-row { min-height: 44px; }
+  .btw-txt { display: flex; flex-wrap: wrap; align-items: center; column-gap: 5px;
+    white-space: normal; }
+  .btw-txt a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* Chips 32 px tall with 12 px line spacing; the hit area grows
+     invisibly by 6 px each to 44 px — stacked chips touch, their
+     areas never overlap (inset counts from the padding box, 1 px border). */
+  .fx-nbs { gap: 12px 6px; }
+  .nb-chip { min-height: 32px; }
+  .nb-chip a::after { content: ""; position: absolute; inset: -7px 0; }
+}
+
+/* ---- Reduced motion ------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .new-badge { animation: none; }
+  .fx-chev, .tile, .ctr, .pv-pill, .tile-quiet { transition: none; }
+}

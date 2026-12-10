@@ -1,0 +1,175 @@
+{% extends "_settings_layout.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}GitHub — ocellio{% endblock %}
+{# Assign form per row (repos ↔ projects AND unassigned pushes): dropdown +
+   "Assign"; with an existing assignment also "Disconnect" (empty project_id =
+   disconnect). One source, two tables. #}
+{% macro assign_form(repo, current_pid, projects, csrf_token) %}
+<form method="post" action="/integrations/github/assign" class="gh-assign">
+  {{ csrf_field(csrf_token) }}
+  <input type="hidden" name="repo" value="{{ repo }}">
+  <select name="project_id" aria-label="{{ _("Project for %(repo)s", repo=repo) }}">
+    <option value="">{{ _("— choose a project —") }}</option>
+    {% for p in projects %}<option value="{{ p.id }}"{% if p.id == current_pid %} selected{% endif %}>{{ p.title }} ({{ p.context }})</option>{% endfor %}
+  </select>
+  <button type="submit">{{ _("Assign") }}</button>
+</form>
+{% if current_pid %}
+<form method="post" action="/integrations/github/assign" class="gh-assign">
+  {{ csrf_field(csrf_token) }}
+  <input type="hidden" name="repo" value="{{ repo }}">
+  <input type="hidden" name="project_id" value="">
+  <button type="submit" class="btn-ghost">{{ _("Disconnect") }}</button>
+</form>
+{% endif %}
+{% endmacro %}
+{% block head_title %}GitHub{% endblock %}
+
+{% block settings_body %}
+{% if not app %}
+  {# ---- State A: no app ---- #}
+  <h2>{{ _("Create GitHub app") }}</h2>
+  {% if not enc_ok %}
+  <div class="banner banner-warn" role="alert">
+    ⚠ {% trans trimmed %}<strong>OCELLIO_WEBHOOK_ENC_KEY is missing or invalid</strong> — without
+    a valid key ocellio cannot store the webhook secret, which GitHub sends only once, when
+    the app is created. Set the key, restart, then create the app here.{% endtrans %}
+  </div>
+  {% else %}
+  <p>{% trans trimmed %}ocellio connects to your repos through a GitHub app: one webhook, one
+     secret, no token in your hands. One click creates the app on your GitHub account — name,
+     webhook URL and permissions (read only: <code>contents</code>, <code>metadata</code>;
+     event <code>push</code>) are filled in. Then you install it once per account or
+     organization; every further repo works without a click.{% endtrans %}</p>
+  <form method="post" action="{{ github_new_app_url }}" class="gh-manifest">
+    <input type="hidden" name="manifest" value='{{ manifest_json }}'>
+    <button type="submit" class="btn-primary">{{ _("Create GitHub app") }} ↗</button>
+  </form>
+  <p class="muted">{% trans trimmed %}On GitHub, <strong>Create GitHub App</strong> is all it
+     takes — you come back here automatically.{% endtrans %}</p>
+  {% endif %}
+{% else %}
+  {# ---- State B: app exists ---- #}
+  <section class="card gh-app">
+    <div class="gh-head">
+      <h2><a href="{{ app.html_url }}" target="_blank" rel="noopener noreferrer">{{ app.name }} ↗</a></h2>
+      {% if app.ping_received_at %}
+      <span class="gh-ok">{{ _("Webhook confirmed %(when)s", when=app.ping_received_at | dt) }}</span>
+      {% else %}
+      <span class="gh-warn">{{ _("Webhook not confirmed yet") }}</span>
+      {% endif %}
+      {% if secret_ok %}
+      <span class="gh-ok">{{ _("Secret can be decrypted") }}</span>
+      {% else %}
+      <span class="gh-warn">{{ _("Secret cannot be decrypted") }}</span>
+      {% endif %}
+    </div>
+    <p class="muted">{{ _("App ID %(id)s", id=app.app_id) }} · {{ _("Account %(login)s", login=app.owner_login or "—") }}
+      · {{ _("created %(when)s", when=app.created_at | dt) }}
+      · <a href="{{ app.install_url }}" target="_blank" rel="noopener noreferrer">{{ _("Install on another account") }} ↗</a></p>
+  </section>
+
+  <h2>{{ _("Owner checklist") }}</h2>
+  {% if owner_checklist %}
+  <ul class="gh-check">
+    {% for o in owner_checklist %}
+    <li><code>{{ o.owner }}</code>
+      {% if o.installed %}<span class="gh-ok">✓ {{ _("installed") }}</span>
+        <span class="muted">· {{ ngettext("%(num)s repo", "%(num)s repos", o.repo_count) }}</span>
+      {% else %}<span class="gh-warn">⚠ {{ _("not installed") }}</span>
+        <a class="btn" href="{{ o.install_url }}" target="_blank" rel="noopener noreferrer">{{ _("Install") }} ↗</a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">{% trans trimmed %}No project with a repo yet — owners show up here as soon as
+     a project has a repo (MCP <code>connect_repo</code> or the assignment below).{% endtrans %}</p>
+  {% endif %}
+
+  <h2>{{ _("Installations") }}</h2>
+  <div class="tbl-scroll">
+  <table class="entities">
+    <thead><tr><th>{{ _("Account") }}</th><th>{{ _("Type") }}</th><th>{{ _("Selection") }}</th><th>{{ _("Repos") }}</th><th>{{ _("Status") }}</th><th>{{ _("Since") }}</th></tr></thead>
+    <tbody>
+    {% for i in installations %}
+    <tr class="{{ 'is-foreign' if i.foreign }}{{ ' muted' if not i.active }}">
+      <td><code>{{ i.account_login }}</code></td>
+      <td>{{ i.account_type or "—" }}</td>
+      <td>{{ _("all repos") if i.repository_selection == "all" else _("selected repos") }}</td>
+      <td>{{ i.repo_count }}</td>
+      <td>{% if not i.active %}{{ _("inactive") }}{% elif i.foreign %}<span class="gh-warn">{{ _("foreign — uninstall it on GitHub") }}</span>{% else %}<span class="gh-ok">{{ _("active") }}</span>{% endif %}</td>
+      <td>{{ i.created_at | dt }}</td>
+    </tr>
+    {% endfor %}
+    {% if not installations %}<tr><td colspan="6" class="muted">{{ _("No installation yet — see the owner checklist.") }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+  </div>
+
+  <h2>{{ _("Repos ↔ projects") }}</h2>
+  <div class="tbl-scroll">
+  <table class="entities">
+    <thead><tr><th>{{ _("Repo") }}</th><th>{{ _("Project") }}</th><th>{{ _("Status") }}</th><th>{{ _("Last push") }}</th><th>{{ _("Assignment") }}</th></tr></thead>
+    <tbody>
+    {% for r in repos %}
+    <tr>
+      <td><code>{{ r.repo }}</code>{% if r.multi %} <span class="gh-warn" title="{{ _("This repo is assigned to several projects") }}">{{ _("multiple") }}</span>{% endif %}</td>
+      <td>{% if r.project_id %}<a href="/projects/{{ r.project_id }}">{{ r.project_title }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td>{{ status_text(r.status) }}</td>
+      <td>{% if r.last_push_at %}{{ r.last_push_at | dt }}{% else %}<span class="muted">{{ _("never") }}</span>{% endif %}</td>
+      <td>{{ assign_form(r.repo, r.project_id, projects, csrf_token) }}</td>
+    </tr>
+    {% endfor %}
+    {% if not repos %}<tr><td colspan="5" class="muted">{{ _("No repos known yet — GitHub fills the list after the installation.") }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+  </div>
+
+  <h2>{{ _("Unassigned pushes (7 days)") }}</h2>
+  {% if unassigned %}
+  <p class="muted">{% trans trimmed %}Pushes from repos without a project — assigning sets
+     <code>github_repo</code> on the project and adds these pushes there.{% endtrans %}</p>
+  <div class="tbl-scroll">
+  <table class="entities">
+    <thead><tr><th>{{ _("Repo") }}</th><th>{{ _("Pushes") }}</th><th>{{ _("Branches") }}</th><th>{{ _("Latest") }}</th><th>{{ _("Assignment") }}</th></tr></thead>
+    <tbody>
+    {% for u in unassigned %}
+    <tr>
+      <td><code>{{ u.repo }}</code></td>
+      <td>{{ u.count }}</td>
+      <td>{{ u.branches | join(", ") }}</td>
+      <td>{{ u.last_at | dt }}</td>
+      <td>{{ assign_form(u.repo, None, projects, csrf_token) }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">{{ _("No unassigned pushes in the last 7 days.") }}</p>
+  {% endif %}
+
+  <section class="token-create gh-secret">
+    <h2>{{ _("Paste webhook secret") }}</h2>
+    <p class="muted">{% trans trimmed %}Only after a rotation or a lost key: create a new webhook
+       secret for the app on GitHub and paste it here. It is stored encrypted.{% endtrans %}</p>
+    <form method="post" action="/integrations/github/secret">
+      {{ csrf_field(csrf_token) }}
+      <label>{{ _("Webhook secret") }} <input name="secret" type="password" autocomplete="off" required></label>
+      <button type="submit">{{ _("Save secret") }}</button>
+    </form>
+  </section>
+
+  <details class="gh-remove">
+    <summary>{{ _("Remove app") }}</summary>
+    <p class="muted">{% trans trimmed missing=status_text("app_missing") %}Removes the app, its
+       installations and the repo list from ocellio — pushes stay. You delete the app itself on
+       GitHub; without an app, projects with a repo show “{{ missing }}” again.{% endtrans %}</p>
+    <form method="post" action="/integrations/github/clear">
+      {{ csrf_field(csrf_token) }}
+      <button type="submit" class="btn-ghost">{{ _("Remove GitHub app") }}</button>
+    </form>
+  </details>
+{% endif %}
+{% endblock %}

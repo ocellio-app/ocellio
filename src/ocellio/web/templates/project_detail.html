@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_ego.html" import ego %}
+{% from "_explorer.html" import explorer as kanten_explorer %}
+{% from "_feedx.html" import feed_compact %}
+{% from "_macros.html" import gh_badge %}
+{% block title %}{{ d.title }} — ocellio{% endblock %}
+{% block content %}
+{# Project detail v3 (spec 2026-09-29 §5.4): header, four stat cards, on the left
+   edge explorer and compact history, on the right neighbourhood (ego with new/
+   cross marking), board and content by kind. Styles in explorer.css. #}
+{% set FRESH = {"fresh": _("active in the last 24 hours"), "days": _("active in the last 14 days"),
+                "stale": _("quiet for longer")} %}
+<div class="shell pv pd">
+  <p class="sec-label pd-crumb"><a href="/projects">{{ _("← Projects") }}</a></p>
+  <header class="px-head pd-head">
+    <h1 dir="auto">{{ d.title }}</h1>
+    <span class="px-fresh dot-{{ freshness }}" aria-hidden="true">●</span><span class="sr-only">{{ FRESH[freshness] }}</span>
+    {% if d.context %}<span class="px-tag" title="{{ _("Context") }} {{ d.context }}">{{ d.context }}</span>{% endif %}
+    {{ gh_badge(d.conn_badge, is_admin) }}
+  </header>
+  {# Key figures and the latest push row (task 8, github_pushes) as two
+     lines (readability a43): the numbers first, below them the sign of life of
+     the repo. A long commit subject is truncated to 60 characters, the full one is in
+     the title; title + compare link go externally to GitHub. #}
+  <p class="pd-meta"><span class="pd-m">{{ ngettext("%(num)s entity", "%(num)s entities", d.entity_count) }}</span> · <span class="pd-m">{{ ngettext("%(num)s connection", "%(num)s connections", d.edge_count) }}</span>{% if d.commit_count %} · <span class="pd-m">{{ ngettext("%(num)s commit", "%(num)s commits", d.commit_count) }}</span>{% endif %}</p>
+  {% if d.latest_push %}<p class="pd-push"><span class="pd-push-t" title="{{ d.latest_push.head_title }}">{{ d.latest_push.line }} — {{ _("“%(title)s”", title=d.latest_push.head_title | truncate(60, False, "…", 0)) }}</span>{% if d.latest_push.compare_url %} <a href="{{ d.latest_push.compare_url }}" target="_blank" rel="noopener noreferrer">↗ compare</a>{% endif %}</p>{% endif %}
+  {% if d.body %}<details class="pd-desc"><summary>{{ _("Description") }}</summary><div class="doc-body" dir="auto">{{ body_html | safe }}</div></details>{% endif %}
+
+  <section class="pd-stats" aria-label="{{ _("Key figures") }}">
+    {# Acceptance a43, question 2: the whole card is the link (with 0 no link). #}
+    {% for c in stats %}
+    {% set cls = "pd-stat pd-" ~ c.tone ~ (" is-zero" if c.is_zero else "") %}
+    {% if c.href %}<a class="{{ cls }}" href="{{ c.href }}">{% else %}<div class="{{ cls }}">{% endif %}
+      <span class="pd-stat-n">{{ c.n_text }}</span>
+      <span class="pd-stat-label">{{ c.label }}</span>
+      <span class="pd-stat-sub" title="{{ c.sub }}">{% if c.sub_counts %}{% for part in c.sub_parts %}{% if not loop.first %} · {% endif %}<span class="pd-part">{{ part }}</span>{% endfor %}{% else %}{{ c.sub }}{% endif %}</span>
+      {% if c.extra %}<span class="pd-stat-sub" title="{{ c.extra }}">{{ c.extra }}</span>{% endif %}
+    {% if c.href %}</a>{% else %}</div>{% endif %}
+    {% endfor %}
+  </section>
+
+  <div class="pd-cols">
+    <div class="pd-main">
+      {{ kanten_explorer(explorer) }}
+      <section class="pd-feed-sec" id="verlauf" aria-labelledby="pd-feed-h">
+        <p class="pv-label" id="pd-feed-h">{{ _("History of this project") }}</p>
+        <div class="pv-card pv-feed">
+          {% if feed.empty and feed.incoming_n %}<p class="pv-empty">{{ ngettext("No activity of its own in the last 14 days — %(num)s new connection from outside, see", "No activity of its own in the last 14 days — %(num)s new connections from outside, see", feed.incoming_n) }} <a href="{{ feed.incoming_href }}">{{ _("Edge explorer") }}</a>.</p>
+          {% elif feed.empty %}<p class="pv-empty">{{ _("No activity in the last 14 days.") }}</p>
+          {% else %}{{ feed_compact(feed) }}{% endif %}
+          <p class="fc-all"><a href="/pulse?projekt={{ d.id }}#verlauf">{{ _("full history in Pulse →") }}</a></p>
+        </div>
+      </section>
+    </div>
+
+    <aside class="pd-side" aria-label="{{ _("Overview") }}">
+      {# Embedded ego graph (S5-C): desktop column always open, collapsible
+         on mobile; marks=True: new since you + edges into other projects.
+         On desktop the section label carries the name as for board and
+         content by kind, on the phone the summary (fold toggle). #}
+      <section aria-labelledby="pd-ego-h">
+        <p class="pv-label pd-ego-label" id="pd-ego-h">{{ _("Neighborhood") }}</p>
+        <div class="pv-card pd-ego">{{ ego(d.id, "◎ " ~ _("Neighborhood"), desktop_open=True, marks=True) }}</div>
+      </section>
+      {% if d.task_total %}
+      <section aria-labelledby="board">
+        <p class="pv-label" id="board">{{ _("Board") }}</p>
+        <div class="pv-card pd-board">
+          <span class="pl-segbar" aria-hidden="true">{% for s in d.task_segbar or [] %}<span class="segbar-seg bs-{{ s.state }} {{ s.w_class }}"></span>{% endfor %}</span>
+          <p class="pd-board-line"><span>{{ d.task_line or ngettext("%(num)s task · all closed or without status", "%(num)s tasks · all closed or without status", d.task_total) }}</span><a href="/projects/{{ d.id }}/board">{{ _("Open board →") }}</a></p>
+        </div>
+      </section>
+      {% endif %}
+      {% if d.kind_groups %}
+      <section aria-labelledby="pd-kinds-h">
+        <p class="pv-label" id="pd-kinds-h">{{ _("Content by type") }}</p>
+        {# The chip expands the entries; with a45 (knowledge filters ?projekt=)
+           it becomes a link to /entities?projekt=…&kind=… (spec §5.4). #}
+        <div class="pd-kinds">
+          {% for grp in d.kind_groups %}
+          <details class="pd-kind">
+            <summary><span class="kdot k-{{ grp.slug }}" aria-hidden="true"></span>{{ grp.kind }} <span class="pd-kind-n">{{ grp.entries | length }}</span></summary>
+            <ul>{% for e in grp.entries %}<li><a href="/entities/{{ e.id }}">{{ e.title }}</a></li>{% endfor %}</ul>
+          </details>
+          {% endfor %}
+        </div>
+      </section>
+      {% elif not d.task_total %}
+      <p class="pd-empty">{{ _("No content yet.") }}</p>
+      {% endif %}
+    </aside>
+  </div>
+
+  <p class="pd-foot"><a href="/entities/{{ d.id }}?raw=1">{{ _("view as entry →") }}</a></p>
+</div>
+<script src="/assets/{{ asset_v }}/ego-ring2.js"></script>
+<script src="/assets/{{ asset_v }}/ego.js"></script>
+{% endblock %}

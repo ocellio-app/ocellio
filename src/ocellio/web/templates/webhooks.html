@@ -1,0 +1,123 @@
+{% extends "_settings_layout.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}Webhooks — ocellio{% endblock %}
+{% macro scope_str(s) %}{{ s.scope.permission }}{% if s.scope.contexts %} · ctx:{{ s.scope.contexts | join(",") }}{% endif %}{% if s.scope.kinds %} · kinds:{{ s.scope.kinds | join(",") }}{% endif %}{% endmacro %}
+{# Row controls shared by the desktop table and the mobile cards (S5-D Task 3):
+   one source, so the two never drift apart. #}
+{% macro wh_type(s) %}<span class="kind">{{ s.type }}</span>{% endmacro %}
+{% macro wh_toggle(s, csrf_token) %}
+  {% if s.revoked_at %}<span class="muted">{{ _("revoked") }}</span>
+  {% else %}
+  <form method="post" action="/webhooks/{{ s.id }}/toggle">
+    {{ csrf_field(csrf_token) }}
+    <input type="hidden" name="enabled" value="{{ 'false' if s.enabled else 'true' }}">
+    <button type="submit">{{ _("Deactivate") if s.enabled else _("Activate") }}</button>
+  </form>
+  {% endif %}
+{% endmacro %}
+{% macro wh_actions(s, csrf_token) %}
+  {% if not s.revoked_at %}
+  <form method="post" action="/webhooks/{{ s.id }}/revoke">
+    {{ csrf_field(csrf_token) }}
+    <button type="submit">{{ _("Revoke") }}</button>
+  </form>
+  {% endif %}
+{% endmacro %}
+{% block head_title %}Webhooks{% endblock %}
+
+{% block settings_body %}
+<p class="muted">{% trans trimmed %}Generic webhook sources: each source gets a <code>whk_…</code>
+   bearer token for <code>POST /hooks/generic</code>. The token is shown exactly once when you
+   create the source and is stored only as a hash. GitHub repos are no longer connected here
+   but through the <a href="/integrations/github">GitHub app</a>.{% endtrans %}</p>
+
+{% if flash and flash.get("secret") %}
+<div class="token-box" role="alert">
+  <strong>{{ _("Save the token now — it is shown only once:") }}</strong>
+  <code class="token-once">{{ flash.get("secret") }}</code>
+  <button type="button" class="copy-btn" data-copy="{{ flash.get('secret') }}">{{ _("Copy") }}</button>
+  <p class="muted">{% trans trimmed secret=flash.get("secret"), url=hook_url %}Call:
+     <code>Authorization: Bearer {{ secret }}</code> to <code>{{ url }}</code> (JSON body with
+     <code>title</code>, optional <code>kind</code>, <code>body</code>, <code>properties</code>,
+     <code>edges</code>; the context is fixed by the source).{% endtrans %}</p>
+</div>
+{% endif %}
+
+<h2>{{ _("Sources (%(n)s / %(max)s)", n=sources | length, max=max_sources) }}</h2>
+{# Desktop: the full table (scrolls inside its container on a narrow desktop). #}
+<div class="tbl-scroll tbl-cards">
+<table class="entities">
+  <thead>
+    <tr>
+      <th>{{ _("Name") }}</th><th>{{ _("Type") }}</th><th>{{ _("Slug") }}</th><th>{{ _("Target context") }}</th>
+      <th>{{ _("Scope") }}</th><th>{{ _("Active") }}</th><th>{{ _("Last used") }}</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for s in sources %}
+  <tr class="{{ 'muted' if s.revoked_at }}">
+    <td>{{ s.name }}</td>
+    <td>{{ wh_type(s) }}</td>
+    <td><code>{{ s.slug }}</code></td>
+    <td>{{ s.target_context }}</td>
+    <td>{{ scope_str(s) }}</td>
+    <td>{{ wh_toggle(s, csrf_token) }}</td>
+    <td>{{ s.last_used_at | dt(_("never")) }}</td>
+    <td>{{ wh_actions(s, csrf_token) }}</td>
+  </tr>
+  {% endfor %}
+  {% if not sources %}<tr><td colspan="8" class="muted">{{ _("No sources yet.") }}</td></tr>{% endif %}
+  </tbody>
+</table>
+</div>
+
+{# Mobile: the same `sources` list as stacked cards (CSS switches). #}
+<ul class="acard-list">
+  {% for s in sources %}
+  <li class="acard {{ 'muted' if s.revoked_at }}">
+    <div class="acard-head">{{ s.name }} {{ wh_type(s) }}</div>
+    <dl class="acard-dl">
+      <dt>{{ _("Slug") }}</dt><dd><code>{{ s.slug }}</code></dd>
+      <dt>{{ _("Target context") }}</dt><dd>{{ s.target_context }}</dd>
+      <dt>{{ _("Scope") }}</dt><dd>{{ scope_str(s) }}</dd>
+      <dt>{{ _("Last used") }}</dt><dd>{{ s.last_used_at | dt(_("never")) }}</dd>
+    </dl>
+    <div class="acard-actions">{{ wh_toggle(s, csrf_token) }}{{ wh_actions(s, csrf_token) }}</div>
+  </li>
+  {% endfor %}
+  {% if not sources %}<li class="acard muted">{{ _("No sources yet.") }}</li>{% endif %}
+</ul>
+
+<section class="token-create">
+  <h2>{{ _("Create a generic source") }}</h2>
+  <form method="post" action="/webhooks/create">
+    {{ csrf_field(csrf_token) }}
+    <label>{{ _("Name") }} <input name="name" type="text" maxlength="200" required></label>
+    <label>{{ _("Slug (optional — otherwise derived from the name)") }}
+      <input name="slug" type="text" maxlength="100" placeholder="{{ _("my-ci") }}"></label>
+    <label>{{ _("Permission") }}
+      <select name="permission">
+        {% for p in permissions %}<option value="{{ p }}"{{ ' selected' if p == 'write' else '' }}>{{ p }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{{ _("Target context") }}
+      <select name="target_context" required>
+        <option value="" disabled selected>{{ _("— choose a context —") }}</option>
+        {% for c in contexts %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if contexts %}
+    <fieldset><legend>{{ _("Contexts (none = all)") }}</legend>
+      {% for c in contexts %}<label class="chk"><input type="checkbox" name="scope_contexts" value="{{ c }}">{{ c }}</label>{% endfor %}
+    </fieldset>
+    {% endif %}
+    {% if kinds %}
+    <fieldset><legend>{{ _("Kinds (none = all)") }}</legend>
+      {% for k in kinds %}<label class="chk"><input type="checkbox" name="scope_kinds" value="{{ k }}">{{ k }}</label>{% endfor %}
+    </fieldset>
+    {% endif %}
+    <button type="submit" class="btn-primary">{{ _("Create source") }}</button>
+  </form>
+</section>
+<script src="/assets/{{ asset_v }}/webhooks.js"></script>
+{% endblock %}

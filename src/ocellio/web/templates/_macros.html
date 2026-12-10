@@ -1,0 +1,41 @@
+{% macro csrf_field(token) %}<input type="hidden" name="csrf_token" value="{{ token }}">{% endmacro %}
+{% macro kind_badge(kind) %}<span class="kind kind-{{ (kind or 'none') | lower }}">{{ kind or 'node' }}</span>{% endmacro %}
+{# v1 kindBadge/contextBadge (plexus src/ui/layout.ts) share this markup; the
+   slug is computed server-side (strip [^a-z_-], kind→'concept'/ctx→'privat'). #}
+{% macro v1_badge(label, slug) %}<span class="badge badge-{{ slug }}">{{ label }}</span>{% endmacro %}
+{# v1 statusBadge (layout.ts): extra badge-status class; rendered only when
+   status != 'active' (entities.ts card head). #}
+{% macro v1_status_badge(label, slug) %}<span class="badge badge-status badge-{{ slug }}">{{ label }}</span>{% endmacro %}
+{# Task 8 (GitHub App): connection badge of the project surfaces. b comes from
+   project_data.conn_badge → {text, href, external} or None. href is an
+   admin target (install/approval/integrations page): link only if linked
+   (detail page: is_admin; list card: never — it is itself an <a>).
+   Members see the text as a span without an arrow. #}
+{% macro gh_badge(b, linked) %}{% if b %}{% if b.href and linked %}<a class="badge" href="{{ b.href }}"{% if b.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ b.text }} ↗</a>{% else %}<span class="badge" title="{{ b.text }}">{{ b.text }}</span>{% endif %}{% endif %}{% endmacro %}
+{# UX wave A/B/D: grouped connection rows of the peek partial (the entity
+   page itself renders the Puls v3 rows in entity_detail.html). qs carries the
+   sticky ?as_of= query string (may be ""). Groups carry the raw relation label
+   (Puls v3 §4.3); the row shows the direction as →/←. #}
+{% macro connection_rows(g, qs) %}
+{% for row in g.rows %}
+<div class="connection-row" data-peer-id="{{ row.peer_id }}" data-peer-title="{{ row.peer_title }}"
+     data-relation="{{ row.relation }}" data-direction="{{ row.direction }}"
+     data-peer-kind="{{ row.peer_kind }}">
+  {{ kind_badge(row.peer_kind) }}
+  <span class="connection-peer">{{ "→" if row.direction == "out" else "←" }} <a href="/entities/{{ row.peer_id }}{{ qs }}">{{ row.peer_title }}</a></span>
+</div>
+{% endfor %}
+{% endmacro %}
+{% macro connection_group(g, qs) %}
+<div class="connection-group">
+  {% if g.rows|length > 8 %}
+  <details>
+    <summary class="connection-group-title">{{ g.rel }} ({{ g.rows|length }})</summary>
+    {{ connection_rows(g, qs) }}
+  </details>
+  {% else %}
+  <h4 class="connection-group-title">{{ g.rel }} ({{ g.rows|length }})</h4>
+  {{ connection_rows(g, qs) }}
+  {% endif %}
+</div>
+{% endmacro %}

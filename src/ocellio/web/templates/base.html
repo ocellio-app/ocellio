@@ -1,0 +1,121 @@
+{% from "_macros.html" import csrf_field %}<!doctype html>
+<html lang="{{ ui_lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ocellio{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/{{ asset_v }}/favicon.svg">
+  {{ app_sheet_links(asset_v) }}
+  <link rel="stylesheet" href="/assets/{{ asset_v }}/layout.css">
+  <link rel="stylesheet" href="/assets/{{ asset_v }}/components.css">
+  <link rel="stylesheet" href="/assets/{{ asset_v }}/settings.css">
+  <link rel="stylesheet" href="/assets/{{ asset_v }}/code.css">
+  <!-- Applies the saved theme before paint (CSP-clean external script; light is
+       the default, matching the brand wordmark — navy on light). -->
+  {# Script texts (task 06b09311): the catalog of the UI language first, then
+     ocellio.t(); English needs no catalog. #}
+  {% if ui_lang != "en" %}<script src="/i18n/{{ i18n_v }}/{{ ui_lang }}.js"></script>{% endif %}
+  <script src="/assets/{{ asset_v }}/i18n.js"></script>
+  <script src="/assets/{{ asset_v }}/theme.js"></script>
+</head>
+<body class="{% block body_class %}{% endblock %}"{% block body_data %}{% endblock %}>
+  {% macro nav_tabs(cls, graph=false) %}
+  <a class="{{ cls }} {% if active_nav == 'pulse' %}is-active{% endif %}" href="/pulse"><span class="tab-ico">◉</span><span>{{ _("Pulse") }}</span></a>
+  <a class="{{ cls }} {% if active_nav == 'wissen' %}is-active{% endif %}" href="/entities"><span class="tab-ico">🔍</span><span>{{ _("Knowledge") }}</span></a>
+  <a class="{{ cls }} {% if active_nav == 'projekte' %}is-active{% endif %}" href="/projects"><span class="tab-ico">▦</span><span>{{ _("Projects") }}</span></a>
+  {# Graph only in the desktop top nav (Puls v3 §4.1, ADR G5): mobile keeps
+     three tabs + Konto and the ego graph on the pages, /graph stays desktop. #}
+  {% if graph %}<a class="{{ cls }} {% if active_nav == 'graph' %}is-active{% endif %}" href="/graph"><span class="tab-ico tab-ico-lg">⤳</span><span>Graph</span></a>{% endif %}
+  {% endmacro %}
+  {% if show_nav | default(false) %}
+  <nav class="topnav">
+    <a class="brand" href="/pulse" aria-label="{{ _("ocellio home") }}">
+      <img class="brand-mark" src="/assets/{{ asset_v }}/ocellio-mark.svg" alt="">
+      <span class="brand-word">ocellio</span>
+    </a>
+    <div class="topnav-tabs">{{ nav_tabs("nav-tab", graph=true) }}</div>
+    <button type="button" id="cmdk-trigger" class="search-pill" aria-label="{{ _("Search everything") }}">
+      <span class="sp-text">{{ _("Search…") }}</span><kbd class="sp-kbd">⌘K</kbd>
+    </button>
+    <button type="button" id="theme-toggle" class="icon-btn" aria-label="{{ _("Switch theme") }}">◐</button>
+    <div class="acct-wrap" data-menu="acct">
+      <button type="button" class="acct" data-menu-btn aria-haspopup="true" aria-expanded="false">
+        <span class="acct-avatar">{{ account_initial }}</span>
+      </button>
+      <div class="acct-menu" data-menu-panel hidden>
+        {# Menu A (owner 2026-12-08: "Menü A."): who is signed in, one way into the
+           settings, then language, help and sign-out. The structure of the
+           settings (You / Workspace) lives only in their sidebar. #}
+        <div class="acct-who">
+          {% if account_name %}<b>{{ account_name }}</b>{% endif %}
+          <span>{{ _("Admin") if is_admin else _("Member") }} · {{ _("Workspace") }}</span>
+        </div>
+        <a class="menu-item" href="/settings">{{ _("Settings") }}</a>
+        <div class="menu-sep" role="separator"></div>
+        {% set other_lang = "en" if ui_lang == "de" else "de" %}
+        <a class="menu-item" href="/lang/{{ other_lang }}?next={{ request.url.path | urlencode }}" lang="{{ other_lang }}">{{ "English" if other_lang == "en" else "Deutsch" }}</a>
+        <a class="menu-item" href="/help">{{ _("Help") }}</a>
+        {% if csrf_token %}
+        <form method="post" action="/logout" class="acct-logout">
+          {{ csrf_field(csrf_token) }}
+          <button type="submit" class="menu-item menu-item-btn">{{ _("Sign out") }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+  <nav class="bottomnav">{{ nav_tabs("bn-tab") }}
+    <button type="button" class="bn-tab bn-konto" data-menu-btn-for="acct" aria-label="{{ _("Account") }}">
+      <span class="tab-ico">👤</span><span>{{ _("Account") }}</span></button>
+  </nav>
+  {% endif %}
+  {% if flash %}<div class="flash">{{ flash.get("msg", "") }}</div>{% endif %}
+  {% if flash and flash.get("token") %}
+  <div class="token-box" role="alert">
+    <strong>{{ _("Save this token now — it is shown only once:") }}</strong>
+    <code class="token-once">{{ flash.get("token") }}</code>
+    <p class="muted">{% trans url=mcp_endpoint %}Connect it as an MCP server at <code>{{ url }}</code>:{% endtrans %}</p>
+    <p class="muted">{{ _("Claude Code (CLI):") }}</p>
+    <pre>claude mcp add ocellio --transport http \
+  --header "Authorization: Bearer {{ flash.get("token") }}" \
+  {{ mcp_endpoint }}</pre>
+    <p class="muted">Claude Desktop / <code>mcp.json</code>:</p>
+    <pre>{
+  "mcpServers": {
+    "ocellio": {
+      "type": "http",
+      "url": "{{ mcp_endpoint }}",
+      "headers": { "Authorization": "Bearer {{ flash.get("token") }}" }
+    }
+  }
+}</pre>
+    <p class="muted">{% trans trimmed url=mcp_endpoint %}Claude web (claude.ai): Settings → Connectors →
+      Add custom connector → <code>{{ url }}</code> (OAuth — no token needed).{% endtrans %}</p>
+  </div>
+  {% endif %}
+  <main>{% block content %}{% endblock %}</main>
+  {% if show_nav | default(false) %}
+  <div id="cmdk" class="cmdk-backdrop" hidden>
+    <div class="cmdk-modal" role="dialog" aria-modal="true" aria-label="{{ _("Search") }}">
+      <input id="cmdk-input" type="search" placeholder="{{ _("Search all entries…  (⌘K / Ctrl-K)") }}"
+             autocomplete="off">
+      <ul id="cmdk-results" class="cmdk-results"></ul>
+      <div class="cmdk-foot"><span>{{ _("↑↓ navigate · ↵ open · esc close") }}</span></div>
+    </div>
+  </div>
+  <aside id="peek" class="peek" hidden>
+    <div class="peek-head">
+      <button type="button" id="peek-back" class="ctrl-btn" hidden aria-label="{{ _("Back") }}">←</button>
+      <a id="peek-open" href="#">{{ _("Open as page") }}</a>
+      <button type="button" id="peek-close" class="ctrl-btn" aria-label="{{ _("Close") }}">×</button>
+    </div>
+    <div id="peek-body" class="peek-body"></div>
+  </aside>
+  <script src="/assets/{{ asset_v }}/nav.js"></script>
+  <script src="/assets/{{ asset_v }}/cmdk.js"></script>
+  <script src="/assets/{{ asset_v }}/keys.js"></script>
+  <script src="/assets/{{ asset_v }}/preview.js"></script>
+  <script src="/assets/{{ asset_v }}/peek.js"></script>
+  {% endif %}
+</body>
+</html>

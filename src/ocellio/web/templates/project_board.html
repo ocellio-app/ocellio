@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{# S5-G: Board-Seite — echte Status-Spalten (read-only; Statuswechsel bleiben
+   MCP-Sache der Agenten). Die vier aktiven Spalten stehen immer, auch leer;
+   Abgeschlossen/Ohne Status nur wenn belegt (project_data.board_columns). #}
+{% block title %}Board · {{ d.title }} — ocellio{% endblock %}
+{% block content %}
+<div class="shell">
+  <p class="sec-label"><a href="/projects/{{ d.id }}">← {{ d.title }}</a></p>
+  <div class="pj-head">
+    <h1>{{ _("Board") }}</h1>
+    {% if d.context %}<span class="badge">{{ d.context }}</span>{% endif %}
+  </div>
+  {% if d.task_line %}<p class="gr">{{ d.task_line }}{% if d.task_total > (d.task_segbar | map(attribute='state') | list | length) %} · {{ ngettext("%(num)s task in total", "%(num)s tasks in total", d.task_total) }}{% endif %}</p>
+  {% else %}<p class="gr">{{ d.task_total }} Tasks</p>{% endif %}
+
+  {% if d.task_total %}
+  <div class="boardp-scroll">
+    <div class="boardp">
+      {% for col in d.board_cols %}
+      <section class="boardp-col st-{{ col.state }}">
+        <h2 class="boardp-h">{{ col.label }} · {{ col.count }}</h2>
+        {% for t in col.entries %}
+        <div class="boardp-card">
+          <a class="boardp-title" href="/entities/{{ t.id }}">{% if t.is_milestone %}◆ {% endif %}{{ t.title }}</a>
+          {% if t.priority or t.effort or t.category or t.reopen_count %}<span class="kindtag">{{ t.priority or "—" }}{% if t.effort %} · {{ t.effort }}{% endif %}{% if t.category %} · {{ t.category }}{% endif %}{% if t.reopen_count %} · ↺ {{ t.reopen_count }}{% endif %}</span>{% endif %}
+        </div>
+        {% endfor %}
+        {% if not col.entries %}<p class="boardp-empty">{{ _("No tasks") }}</p>{% endif %}
+      </section>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="card">{{ _("No tasks in this project yet. An agent creates them over MCP (kind=task, part_of this project).") }}</div>
+  {% endif %}
+
+  <footer class="statsfoot"><a class="gr" href="/projects/{{ d.id }}">{{ _("to the project page →") }}</a></footer>
+</div>
+{% endblock %}

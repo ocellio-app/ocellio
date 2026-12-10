@@ -1,0 +1,28 @@
+{# Ego graph embed (S5-C task 6). Radial, touch-first module; the SVG is built
+   by ego.js client-side from /api/graph?focus=&depth=2 — only the shell here: no
+   inline CSS, no inline scripts (strict CSP). Entity page: lazy <details> (loads
+   on open). Project desktop: desktop_open=True → ego-pin + open (always open,
+   collapsible on mobile). The "Open in the full graph" link replaces the old ego CTA.
+   Pulse v3 (spec §5.4, a43): marks=True makes ego.js fill new nodes (after the
+   marker) in the accent colour and draw edges into other projects in their colour;
+   the legend names both and carries the full-graph link.
+   legend (entity page, Pulse v3 §5.5): short legend before the full-graph link;
+   own class ego-foot-legend, because .ego-legend is the project legend.
+   data-ego-kinds: kind initials from kind_palette (Jinja global, a46/F064). #}
+{% macro ego(focus, summary, desktop_open=False, marks=False, legend=None) %}
+<details class="ego{% if desktop_open %} ego-pin{% endif %}" data-ego-focus="{{ focus }}"{% if marks %} data-ego-marks="1"{% endif %} data-ego-kinds='{{ ego_kinds|tojson }}'{% if desktop_open %} open{% endif %}>
+  <summary class="ego-summary">{{ summary }}</summary>
+  <div class="ego-body">
+    <svg class="ego-svg" viewBox="0 0 360 360" aria-label="{{ _("Neighborhood graph") }}"></svg>
+    <p class="ego-info" aria-live="polite"></p>
+    <p class="ego-more"></p>
+    {% if marks %}
+    <p class="ego-legend"><span class="ego-lg-item"><span class="ego-lg ego-lg-new" aria-hidden="true"></span>{{ _("purple = new since you") }}</span><span class="ego-lg-item"><span class="ego-lg ego-lg-cross" aria-hidden="true"></span>{{ _("colored edge = other project") }}</span><a class="ego-full" href="/graph?focus={{ focus }}&depth=2">{{ _("In the full graph") }} ↗</a></p>
+    {% elif legend %}
+    <p class="ego-foot"><span class="ego-foot-legend">{{ legend }}</span> · <a class="ego-full" href="/graph?focus={{ focus }}&depth=2">{{ _("In the full graph") }} ↗</a></p>
+    {% else %}
+    <a class="ego-full" href="/graph?focus={{ focus }}&depth=2">{{ _("Open in the full graph") }} ↗</a>
+    {% endif %}
+  </div>
+</details>
+{% endmacro %}

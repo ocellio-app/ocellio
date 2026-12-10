@@ -1,0 +1,47 @@
+{% extends "_settings_layout.html" %}
+{% block title %}{{ _("Settings") }} — ocellio{% endblock %}
+{% block head_title %}{{ _("Settings") }}{% endblock %}
+{% block head_lede %}{{ _("Your account and, for admins, the workspace.") }}{% endblock %}
+
+{% block settings_body %}
+  {# Setup checklist (task 06ad32b9): the first three things in order, the
+     first open step is the primary action. Hidden once all are done. #}
+  {% if steps_done < steps | length %}
+  <section class="card set-section set-setup" aria-labelledby="setup-title">
+    <div class="set-setup-head">
+      <h2 id="setup-title">{{ _("Set up ocellio") }}</h2>
+      <span class="muted">{{ _("%(done)s of %(total)s done", done=steps_done, total=steps | length) }}</span>
+    </div>
+    {# Width via data attribute + CSS: the CSP forbids inline styles (test_wiring). #}
+    <div class="set-progress" role="progressbar" aria-labelledby="setup-title" aria-valuemin="0" aria-valuemax="{{ steps | length }}" aria-valuenow="{{ steps_done }}" data-done="{{ steps_done }}"><i></i></div>
+    <ol class="set-steps">
+      {% set first_open = (steps | rejectattr("done") | first) %}
+      {% for s in steps %}
+      <li class="set-step{% if s.done %} is-done{% endif %}">
+        <span class="set-step-num" aria-hidden="true">{% if s.done %}✓{% else %}{{ loop.index }}{% endif %}</span>
+        <div class="set-step-body">
+          <strong>{{ s.title }}</strong>
+          <span class="muted">{{ s.text }}</span>
+        </div>
+        {% if s.done %}
+        <span class="tag">{{ _("Done") }}</span>
+        {% else %}
+        <a class="set-step-go{% if s is sameas first_open %} is-primary{% endif %}" href="{{ s.href }}">{{ _("Next step") if s is sameas first_open else _("Open") }}</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% include "_prompts_callout.html" %}
+
+  <div class="set-cards">
+    {% for href, label, text in cards %}
+    <a class="card set-card" href="{{ href }}">
+      <h2>{{ label }}</h2>
+      <p class="muted">{{ text }}</p>
+    </a>
+    {% endfor %}
+  </div>
+{% endblock %}

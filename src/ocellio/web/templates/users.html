@@ -1,0 +1,96 @@
+{% extends "_settings_layout.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}{{ _("Users") }} — ocellio{% endblock %}
+{# Row actions shared by the desktop table and the mobile card list — one
+   source of truth, so the two representations never drift (S5-D Task 3). #}
+{% macro user_actions(u, csrf_token, current_user_id) %}
+  {% if u.id == current_user_id %}<span class="muted">{{ _("that's you") }}</span>
+  {% elif u.is_active %}
+  <form method="post" action="/users/{{ u.id }}/reset-token" class="inline-form">
+    {{ csrf_field(csrf_token) }}<button type="submit">{{ _("Reset token") }}</button></form>
+  {% if u.principal_type != "agent" %}
+  <form method="post" action="/users/{{ u.id }}/role" class="confirm-form inline-form"
+        data-confirm="{{ _("Remove the admin role from %(name)s?", name=u.name) if u.is_admin else _("Make %(name)s admin?", name=u.name) }}">
+    {{ csrf_field(csrf_token) }}<input type="hidden" name="role" value="{{ 'user' if u.is_admin else 'admin' }}">
+    <button type="submit">{{ _("Make user") if u.is_admin else _("Make admin") }}</button></form>
+  {% endif %}
+  <form method="post" action="/users/{{ u.id }}/deactivate" class="confirm-form inline-form"
+        data-confirm="{{ _("Deactivate %(name)s?", name=u.name) }}">
+    {{ csrf_field(csrf_token) }}<button type="submit">{{ _("Deactivate") }}</button></form>
+  {% else %}<span class="muted">—</span>{% endif %}
+{% endmacro %}
+{% macro type_label(u) %}{{ "agent" if u.principal_type == "agent" else "person" }}{% endmacro %}
+{% block head_title %}{{ _("Members") }}{% endblock %}
+
+{% block settings_body %}
+<p class="muted">{{ _("Accounts for people and agents. People create their agents themselves under Settings → Agents; open an account to rename it, set a person's rights limit or move an agent to another owner. Each new user gets one personal token (shown once). A token limited to contexts, kinds or read works over MCP only and cannot sign in to the web; a token reset never widens access: it copies scope and lifetime of the user's web token, or of their newest token if they have none.") }}</p>
+
+<section class="token-create">
+  <h2>{{ _("Create a user") }}</h2>
+  <form method="post" action="/users">
+    {{ csrf_field(csrf_token) }}
+    <label>{{ _("Name") }} <input name="name" type="text" required maxlength="64"
+                       pattern="[a-zA-Z0-9_.\- ]+"></label>
+    <label>{{ _("Email") }} <input name="email" type="email" placeholder="{{ _("(optional)") }}"></label>
+    <label>{{ _("Role") }}
+      <select name="role"><option value="user">{{ _("Standard") }}</option><option value="admin">{{ _("Admin") }}</option></select>
+    </label>
+    <label>{{ _("Token label") }} <input name="label" type="text" value="default" maxlength="100"></label>
+    <label>{{ _("Permission") }}
+      <select name="permission">
+        <option value="write">write</option><option value="read">read</option>
+        <option value="admin">admin</option>
+      </select>
+    </label>
+    <label>{{ _("Expires (days)") }} <input name="expires_in_days" type="number" min="1" max="365"></label>
+    {% if contexts %}
+    <fieldset><legend>{{ _("Contexts (none = all)") }}</legend>
+      {% for c in contexts %}<label class="chk"><input type="checkbox" name="scope_contexts" value="{{ c }}">{{ c }}</label>{% endfor %}
+    </fieldset>{% endif %}
+    {% if kinds %}
+    <fieldset><legend>{{ _("Kinds (none = all)") }}</legend>
+      {% for k in kinds %}<label class="chk"><input type="checkbox" name="scope_kinds" value="{{ k }}">{{ k }}</label>{% endfor %}
+    </fieldset>{% endif %}
+    <button type="submit" class="btn-primary">{{ _("Create user") }}</button>
+  </form>
+</section>
+
+{# Desktop: the full table (scrolls inside its container on narrow desktop). #}
+<div class="tbl-scroll tbl-cards">
+<table class="entities">
+  <thead><tr><th>{{ _("Name") }}</th><th>{{ _("Type") }}</th><th>{{ _("Owner") }}</th><th>{{ _("Email") }}</th><th>{{ _("Role") }}</th><th>{{ _("Status") }}</th><th>{{ _("Created") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+  <tr>
+    <td><a href="/users/{{ u.id }}">{{ u.name }}</a></td>
+    <td>{{ type_label(u) }}</td>
+    <td>{% if u.owner_id %}<a href="/users/{{ u.owner_id }}">{{ u.owner_name or "—" }}</a>{% else %}—{% endif %}</td>
+    <td>{{ "—" if u.principal_type == "agent" else u.email }}</td>
+    <td><span class="kind">{{ "—" if u.principal_type == "agent" else ("admin" if u.is_admin else "user") }}</span></td>
+    <td>{{ "active" if u.is_active else "inactive" }}</td>
+    <td class="nowrap">{{ u.created_at | dt }}</td>
+    <td class="actions">{{ user_actions(u, csrf_token, current_user_id) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{# Mobile: same `users` list as a stacked card list (CSS toggles visibility). #}
+<ul class="acard-list">
+  {% for u in users %}
+  <li class="acard">
+    <div class="acard-head"><a href="/users/{{ u.id }}">{{ u.name }}</a>
+      <span class="kind">{{ type_label(u) }}{% if u.principal_type != "agent" %} · {{ "admin" if u.is_admin else "user" }}{% endif %}</span></div>
+    <dl class="acard-dl">
+      {% if u.owner_id %}<dt>{{ _("Owner") }}</dt><dd><a href="/users/{{ u.owner_id }}">{{ u.owner_name or "—" }}</a></dd>
+      {% else %}<dt>{{ _("Email") }}</dt><dd class="mono">{{ u.email }}</dd>{% endif %}
+      <dt>{{ _("Status") }}</dt><dd>{{ "active" if u.is_active else "inactive" }}</dd>
+      <dt>{{ _("Created") }}</dt><dd>{{ u.created_at | dt }}</dd>
+    </dl>
+    <div class="acard-actions">{{ user_actions(u, csrf_token, current_user_id) }}</div>
+  </li>
+  {% endfor %}
+</ul>
+<script src="/assets/{{ asset_v }}/passkeys.js"></script>
+{% endblock %}

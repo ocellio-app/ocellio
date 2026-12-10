@@ -1,0 +1,18 @@
+[project]
+name = "ocellio-sidecar"
+version = "2.0.0a0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.5",
+    "FlagEmbedding>=1.3",   # pulls torch; heavy — sidecar image only
+    # transformers 5.24.0 (2026-11-21) removed modeling_attn_mask_utils, which
+    # FlagEmbedding imports at startup: the sidecar crashed on every fresh
+    # build (one + five, 2026-11-23). Lift once FlagEmbedding supports it.
+    "transformers<5.24",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,399 @@
+/* ============================================================================
+   ocellio — Projects v3 (a43, spec 2026-09-29 §5.3/§5.4): project list,
+   project detail with stat cards, edge explorer, compact history and the
+   new/cross marking in the ego graph. Tokens only (tokens.css); project color
+   via pjb-N → --pj-cur (components.css), heights/widths via h-N/w-N, never via
+   inline style (CSP). Reused from pulse.css: .pv-label, .pv-card,
+   .pv-feed, .fx-day, .fx-rel, .ev-ico, .new-dot, .xbadge, .rel-label, .spark.
+   Loads before layout.css/components.css; the classes here are their own (pl-, pd-,
+   kx-, fc-, kb), so no rule there is overridden.
+   Mobile (< 768 px) single column, touch targets ≥ 44 px; prefers-reduced-motion
+   without transitions. Contrast ≥ 4.5:1 for text, ≥ 3:1 for graphics (review a41).
+   Legibility (a43, "tidy and legible"): content in tables and lists
+   ≥ 14 px, secondary text ≥ 13 px, nothing readable below 12 px — also badges,
+   table head and the initials in the ego, as rendered
+   (tests/e2e/test_projekt_lesbarkeit.py).
+   ============================================================================ */
+
+/* ---- Kind badge (spec §4.3): circle in kind color, white initial -------- */
+/* The kind colors (kind_palette.py) are too light for white text (down to 2.9:1);
+   darkened by 25 % all 15 kinds reach ≥ 4.8:1. */
+.kb { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px;
+  border-radius: 50%; background: color-mix(in srgb, var(--kc, var(--faint)) 75%, #000);
+  color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 12px;
+  line-height: 1; }
+.kb.k-concept{--kc:#4a7a9b}.kb.k-fact{--kc:#7a4a9b}.kb.k-decision{--kc:#9b7a4a}
+.kb.k-template{--kc:#4a9b7a}.kb.k-secret{--kc:#9b4a4a}.kb.k-config{--kc:#6b7a9b}
+.kb.k-project{--kc:#4a7a4a}.kb.k-task{--kc:#9b9b4a}.kb.k-document{--kc:#5a6a8a}
+.kb.k-note{--kc:#8a8a5a}.kb.k-inbox_item{--kc:#7a8a9a}.kb.k-user{--kc:#9a7a7a}
+.kb.k-tag{--kc:#7a9a8a}.kb.k-skill{--kc:#c97a3a}.kb.k-commit{--kc:#6a8a6a}
+
+/* ---- Shared: head, mini tags, new badge, freshness ------------------- */
+.px-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
+  margin: 24px 0 18px; }
+.px-head h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.px-legend { margin: 0; font-size: 13px; color: var(--muted); }
+.px-lg { white-space: nowrap; }                /* dot and text never break apart */
+.px-tag { display: inline-block; max-width: 100%; padding: 0 5px; border: 1px solid var(--line);
+  border-radius: 4px; font-size: 12px; line-height: 1.6; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.px-new { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--accent);
+  color: var(--on-accent); font-family: var(--font-display); font-weight: 700;
+  font-size: 12px; line-height: 1.35; white-space: nowrap; }
+.px-fresh { font-size: 11px; line-height: 1; }
+/* Freshness dot dark: #067a52 only reaches 2.8:1 on --panel. */
+:root[data-theme="dark"] :is(.pl, .pd) .dot-fresh { color: var(--ev-created); }
+/* GitHub badge as a mini tag (gh_badge macro renders .badge). */
+:is(.pl-side, .pd-head) .badge { display: inline-block; max-width: 100%; padding: 0 5px;
+  border: 1px solid var(--line); border-radius: 4px; background: none; font-size: 12px;
+  font-weight: 500; letter-spacing: 0; line-height: 1.6; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.pd-head a.badge { color: var(--link); }
+
+/* ---- Project list (spec §5.3) ------------------------------------------- */
+.pl-list { display: flex; flex-direction: column; gap: 10px; }
+.pl-row { display: grid; align-items: center; gap: 20px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(120px, 1fr) minmax(160px, 1fr) auto;
+  padding: 14px 18px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r);
+  color: var(--fg); text-decoration: none; transition: border-color .15s; }
+.pl-row:hover { border-color: var(--faint2); color: var(--fg); }
+.pl-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pl-titlerow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pl-title { min-width: 0; font-family: var(--font-display); font-weight: 600; font-size: 16px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-titlerow .px-tag { flex: none; max-width: 14ch; }
+/* "What changed last": the text truncates, the time stays put. */
+.pl-last { display: flex; gap: 4px; min-width: 0; font-size: 13.5px; line-height: 1.4;
+  color: var(--muted); white-space: nowrap; }
+.pl-last-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pl-last-rel { flex: none; }
+.pl-nums { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.pl-num { white-space: nowrap; }
+.pl-spark .spark { height: 32px; }
+.pl-tasks { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px;
+  color: var(--muted); }
+.pl-segbar { display: flex; gap: 2px; width: 100%; height: 8px; border-radius: 4px;
+  overflow: hidden; background: var(--line2); }
+.pl-segbar .segbar-seg { height: 100%; }
+.pl-taskline { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  min-width: 0; font-size: 12px; color: var(--muted); }
+.pl-open { font-size: 13px; font-weight: 600; color: var(--link); white-space: nowrap; }
+/* Align columns across all rows (owner 2026-11-23, grid error): each
+   row was its own grid, the auto column sized itself to its own
+   GitHub badge — "GitHub ⚠ quiet for 14 days" shifted the sparkline and tasks
+   of that one row. With subgrid all rows share the tracks of the list; the
+   side column is as wide as the widest badge, at most 11rem (longer
+   badges truncate with …). Titles
+   get more, the sparkline less space. Without subgrid the old
+   row column above applies. */
+@supports (grid-template-columns: subgrid) {
+  @media (min-width: 768px) {
+    .pl-list { display: grid; row-gap: 10px; column-gap: 20px;
+      grid-template-columns: minmax(0, 1.7fr) minmax(96px, .7fr) minmax(170px, 1fr) fit-content(11rem); }
+    .pl-row { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  }
+}
+/* "No project": muted, without sparkline and tasks (spec §5.3). */
+.pl-orphan { border-style: dashed; }
+.pl-orphan .pl-title { color: var(--muted); }
+
+/* ---- Project detail: head, meta, description (spec §5.4) -------------- */
+.pd-crumb { margin: 20px 0 0; }
+.pd .pd-crumb { font-size: 12px; }            /* .sec-label (components.css) has 11 px */
+.pd-crumb a { display: inline-flex; align-items: center; min-height: 32px; }
+.pd .px-head { margin: 4px 0 8px; }
+/* Head (legibility a43): first the key figures, below them the push line as a
+   separate, quieter paragraph — previously one line that wrapped in the middle of
+   the commit subject on a phone. */
+.pd-meta { margin: 0; font-size: 14px; line-height: 1.5; color: var(--fg); }
+.pd-m { white-space: nowrap; }
+/* Text and compare link as separate flex parts: on a phone the link is a
+   44 px target and moves as a whole to the next line instead of
+   inflating a text line. */
+.pd-push { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 4px 0 0;
+  font-size: 13px; line-height: 1.5; color: var(--muted); }
+.pd-push-t { min-width: 0; overflow-wrap: anywhere; }
+.pd-desc { margin: 10px 0 0; font-size: 13px; }
+.pd-desc > summary { display: inline-flex; align-items: center; min-height: 32px;
+  color: var(--link); cursor: pointer; }
+.pd-desc .doc-body { margin-top: 6px; padding: 12px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--r); font-size: 14px; }
+
+/* ---- Stat cards -------------------------------------------------------- */
+.pd-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px; margin: 18px 0 22px; }
+.pd-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+/* Sign-off a43, question 2: the whole card is the link (like a.ctr in the pulse). */
+a.pd-stat { color: var(--fg); text-decoration: none; transition: border-color .15s; }
+a.pd-stat:hover { border-color: var(--faint2); color: var(--fg); }
+.pd-stat-n { font-family: var(--font-display); font-weight: 700; font-size: 24px;
+  line-height: 1; letter-spacing: -.02em; color: var(--st-c); margin-bottom: 4px; }
+.pd-stat.is-zero .pd-stat-n { color: var(--faint); }
+.pd-stat-label { font-size: 14px; font-weight: 600; line-height: 1.35; }
+.pd-stat-sub { font-size: 13px; line-height: 1.4; color: var(--muted); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.pd-part { white-space: nowrap; }
+.pd-accent { --st-c: var(--accent); }
+.pd-linked { --st-c: var(--ev-linked); }
+.pd-blocked { --st-c: var(--st-blocked); }
+.pd-updated { --st-c: var(--ev-updated); }
+
+/* ---- Two columns -------------------------------------------------------- */
+.pd-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (min-width: 768px) {
+  .pd-cols { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); }
+}
+.pd-main { min-width: 0; }
+.pd-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* Section labels (pulse.css .pv-label, 11 px) here ≥ 12 px. */
+.pd .pv-label { font-size: 12px; }
+.pd-foot { margin: 28px 0 0; font-size: 13px; text-align: center; }
+
+/* ---- Edge explorer ---------------------------------------------------- */
+/* Container: the row follows the width of the explorer, not of the
+   viewport (@container kx below) — from 768 px it sits next to the 340 px
+   side column, and up to well over 1100 px only 0–140 px remained for the titles
+   in the desktop grid (legibility review a43). */
+.kx { scroll-margin-top: calc(var(--topnav-h, 56px) + 12px); container: kx / inline-size; }
+.kx-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.kx-top .pv-label { margin: 0; }
+.kx-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.kx-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+  font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: border-color .15s; }
+.kx-pill:hover { border-color: var(--faint2); color: var(--fg); }
+.kx-pill.is-active { background: var(--fg); border-color: var(--fg); color: var(--panel); }
+.kx-card { overflow: hidden; }
+/* Number in the filter and the new ones among them above the rows — the target of counter 2
+   in the pulse names the same number here as its sub-line (sign-off a43). */
+.kx-caption { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.kx-cap-new { white-space: nowrap; }
+/* Fixed widths for relation and "By whom · When": each row is its own
+   grid — with auto a longer actor would shift the columns against the head and
+   neighboring rows. 148 px hold "Alex Example · 2 h ago" at 13 px on one
+   line (legibility a43); a longer actor truncates, the time never. */
+.kx-cols { display: grid; grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr) 148px;
+  gap: 10px; align-items: center; }
+.kx-headrow { padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 12px;
+  font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.kx-headrow > :last-child { text-align: right; }
+.kx-row { border-bottom: 1px solid var(--line); }
+.kx-row:last-of-type { border-bottom: 0; }
+/* Content 14 px, secondary 13 px, rows with breathing room (legibility a43). */
+.kx-sum { min-height: 52px; padding: 12px 14px; font-size: 14px; line-height: 1.4;
+  cursor: pointer; list-style: none; }
+.kx-sum::-webkit-details-marker { display: none; }
+.kx-sum:hover { background: var(--raised); }
+.kx-row[open] > .kx-sum { background: var(--raised); }
+.kx-end { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 4px 7px;
+  align-items: center; min-width: 0; }
+.kx-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kx-end .new-dot { margin-right: 4px; }
+/* Cross badge below the title of the counterpart — never displaces the title;
+   12 px instead of the 10 px from pulse.css (legibility a43). */
+.kx-end .xbadge { grid-column: 2; justify-self: start; max-width: 100%; padding: 1px 7px;
+  border-radius: 4px; font-size: 12px; line-height: 1.4; overflow: hidden;
+  text-overflow: ellipsis; }
+.kx-tomb { color: var(--muted); }
+/* Relation as a calm pill in relation color instead of 11 px mono caps
+   (legibility a43): link blue (--ev-linked), for an edge into the
+   other project its color; text in the row color on the tint that
+   shows through (open/hover the row sits on --raised). */
+.kx-rel { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-width: 0; }
+.kx-rel .rel-label { --rel-c: var(--ev-linked); min-width: 0; max-width: 100%; padding: 1px 8px;
+  border: 1px solid color-mix(in oklab, var(--rel-c) 50%, transparent); border-radius: 999px;
+  background: color-mix(in oklab, var(--rel-c) 14%, transparent); color: inherit;
+  font-family: var(--font-sans); font-size: 13px; line-height: 1.4; letter-spacing: 0;
+  text-transform: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kx-row.is-cross .rel-label { --rel-c: var(--pj-cur, var(--ev-linked)); }
+.kx-row.is-invalid .rel-label { border-style: dashed; border-color: var(--line); background: none; }
+.kx-who { display: flex; justify-content: flex-end; align-items: baseline; gap: 4px;
+  min-width: 0; font-size: 13px; line-height: 1.4; color: var(--muted); white-space: nowrap; }
+.kx-who > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.kx-who time { flex: none; color: var(--faint); }
+.kx-who time::before { content: "· "; }
+.kx-gone { flex-basis: 100%; font-size: 13px; color: var(--faint); white-space: nowrap; }
+/* Revoked and ended at merge: gray (spec §5.4; --faint instead of --faint2,
+   which only reaches 2.5:1 on --panel). */
+.kx-row.is-invalid > .kx-sum { color: var(--faint); }
+.kx-row.is-invalid .kb { filter: grayscale(1); }
+/* Hover and open the row sits on --raised: --faint only reaches
+   4.2:1 there (light) or 4.3:1 (dark), --muted ≥ 5.2:1 (review a43). */
+.kx-sum:hover :is(time, .kx-gone), .kx-row[open] > .kx-sum :is(time, .kx-gone),
+.kx-row.is-invalid > .kx-sum:hover, .kx-row.is-invalid[open] > .kx-sum { color: var(--muted); }
+.kx-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 6px 20px; padding: 6px 14px 14px 42px; background: var(--raised); font-size: 13px;
+  line-height: 1.45; }
+.kx-panel p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.kx-panel b { font-weight: 600; margin-right: 4px; }
+.kx-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; }
+.kx-act { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; }
+.kx-act-t { min-width: 0; max-width: 28ch; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.kx-open { font-weight: 600; }
+.kx-foot { margin: 0; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 13px;
+  color: var(--muted); }
+.kx-empty { margin: 0; padding: 14px; font-size: 13px; color: var(--muted); }
+.kx-mobile-more, .kx-desk-more { display: none; }
+.kx-card { scroll-margin-top: calc(var(--topnav-h, 56px) + 12px); }
+/* Desktop: first 15 rows (sign-off a43, question 1) — the same :target path as
+   on the phone with ten; "load 50 more" also targets #kanten-alle. */
+@media (min-width: 768px) {
+  .kx-card .kx-row:nth-of-type(n+16) { display: none; }
+  .kx-card:target .kx-row { display: block; }
+  .kx-card:target .kx-desk-more { display: none; }
+  .kx-desk-more { display: block; }
+}
+/* Narrow explorer (phone, tablet portrait, half window): row in three lines
+   — From / relation → To / Who · When; the desktop grid needs a good 620 px for two
+   legible titles next to relation (104) and "By whom · When" (148).
+   The relation column has a fixed 104 px as on desktop — with auto it grew per
+   row with the label and "(revoked)", "To" started somewhere else everywhere
+   (review a43). Titles wrap instead of truncating (no hover on the phone). */
+@container kx (max-width: 639px) {
+  .kx-headrow { display: none; }
+  .kx-cols.kx-sum { grid-template-columns: 104px minmax(0, 1fr); gap: 6px 8px;
+    grid-template-areas: "src src" "rel dst" "who who"; padding: 12px; }
+  .kx-sum .kx-title { white-space: normal; overflow-wrap: anywhere; }
+  .kx-sum .kx-src { grid-area: src; }
+  .kx-sum .kx-rel { grid-area: rel; }
+  .kx-sum .kx-dst { grid-area: dst; }
+  .kx-sum .kx-who { grid-area: who; justify-content: flex-start; }
+  .kx-panel { grid-template-columns: minmax(0, 1fr); padding: 8px 12px 10px; }
+}
+
+/* ---- Compact history (spec §5.4 left 2) ------------------------------ */
+/* Target of the "New since you" card (#verlauf, addendum 06ac8ffb). */
+.pd-feed-sec { margin-top: 22px; scroll-margin-top: calc(var(--topnav-h, 56px) + 12px); }
+/* The whole row is the link (title in accent color) — 44 px hit area
+   without an expander; commits link externally. */
+.fc-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px;
+  align-items: center; min-height: 44px; padding: 8px; border-radius: 8px; color: var(--fg);
+  text-decoration: none; }
+a.fc-row:hover { background: var(--raised); color: var(--fg); }
+.fc-text { min-width: 0; font-size: 14px; line-height: 1.4; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.fc-first { color: var(--link); }
+.fc-more { color: var(--muted); }
+.fc-row .fx-rel { font-size: 13px; }           /* pulse.css: 12 px */
+.pd-feed-sec .fx-day { font-size: 12px; }      /* pulse.css: 11 px */
+.fc-all { margin: 6px 8px 4px; font-size: 13px; font-weight: 600; }
+
+/* ---- Right column: neighborhood, board, content by kind --------------- */
+.pd-ego { padding: 4px 10px 8px; }
+.pd-ego .ego { margin: 0; }
+/* Desktop: "Neighborhood" as a section label above the card like board and
+   content by kind; the summary of the pinned card for screen readers only.
+   On mobile it stays the collapse toggle, the label is dropped there. */
+@media (min-width: 768px) {
+  .pd-ego .ego-pin > summary { position: absolute; width: 1px; height: 1px; min-height: 0;
+    padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 767px) {
+  .pd-ego-label { display: none; }
+}
+/* Without "·" separators: on wrapping they would sit at the end of the line; the patterns
+   separate the entries. */
+.ego-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 4px 0 0;
+  font-size: 13px; color: var(--muted); }
+.ego-lg-item { display: inline-flex; align-items: center; gap: 6px; }
+.ego-legend .ego-full { margin: 0; font-size: 13px; }
+.pd-ego .ego-more { font-size: 13px; }         /* components.css: 12 px */
+.pd-ego .ego-info-kind { font-size: 13px; }    /* components.css: 11 px */
+.ego-lg { display: inline-block; flex: none; }
+.ego-lg-new { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.ego-lg-cross { width: 14px; height: 2px; background: var(--pj-1); }
+/* Nodes filled after the marker, edges into other projects in their color. */
+.ego-node.is-new .ego-disc { fill: var(--accent); stroke: var(--accent); }
+.ego-node.is-new .ego-initial { fill: var(--on-accent); }
+/* Size and ink of the initials are in components.css for both sides
+   (.ego-initial, --ego-ink); new nodes keep on-accent on purple. */
+.ego-edge.is-cross { stroke: var(--pj-cur, var(--faint)); stroke-width: 1.6; stroke-opacity: .9; }
+/* Edges between two ring-1 nodes only hinted at (ego.js, marking). */
+.ego-edge.is-chord { stroke-opacity: .15; }
+.pd-board { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; font-size: 13px; }
+.pd-board .pl-segbar { height: 8px; }
+.pd-board-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.pd-board-line span { min-width: 0; }
+.pd-board-line a { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.pd-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.pd-kind { min-width: 0; max-width: 100%; }
+.pd-kind[open] { flex-basis: 100%; }
+.pd-kind > summary { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+  font-size: 13px; cursor: pointer; list-style: none; transition: border-color .15s; }
+.pd-kind > summary::-webkit-details-marker { display: none; }
+.pd-kind > summary:hover, .pd-kind[open] > summary { border-color: var(--faint2); }
+.pd-kind-n { color: var(--muted); }
+.pd-kind ul { margin: 6px 0 4px; padding: 6px 8px; list-style: none; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--r); }
+.pd-kind li a { display: flex; align-items: center; min-height: 32px; font-size: 14px;
+  overflow-wrap: anywhere; }
+.pd-empty { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* ---- Focus (keyboard) --------------------------------------------------- */
+:is(.pl, .pd) a:focus-visible, .kx-sum:focus-visible, .pd-kind > summary:focus-visible,
+.pd-desc > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.kx-sum:focus-visible, a.fc-row:focus-visible { outline-offset: -2px; }
+
+/* ---- Mobile (< 768 px): single column, touch targets ≥ 44 px ------------------ */
+@media (max-width: 767px) {
+  .px-head { margin-top: 16px; }
+  /* List: sparkline and tasks below the title, GitHub + open as a row. */
+  .pl-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px; }
+  /* Title on two lines instead of ellipsis (a41 lesson): with sub-projects the
+     distinguishing part is at the end; dot, tag and "+n new" move along. */
+  .pl-titlerow { flex-wrap: wrap; align-items: baseline; row-gap: 2px; }
+  .pl-title { white-space: normal; overflow-wrap: anywhere; }
+  /* "What changed last" flows over up to three lines — one line left barely
+     more than "Alex Example changed 1 link…" on a phone (legibility a43). Only
+     the text is truncated, never the time: it is its own flex element and
+     moves to its own line with long text, instead of vanishing behind line 3 in
+     the clamp (review a43, like the tile in a41). */
+  .pl-last { flex-wrap: wrap; align-items: baseline; white-space: normal; }
+  .pl-last-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  .pl-last-rel { white-space: nowrap; }
+  .pl-side { flex-direction: row; align-items: center; justify-content: space-between; }
+  .pl-open { display: inline-flex; align-items: center; min-height: 24px; }
+  .pl-orphan .pl-spark, .pl-orphan .pl-tasks { display: none; }
+  .pd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 18px; }
+  .pd-stat { padding: 10px 12px; }
+  .pd-stat-n { font-size: 22px; }
+  .pd-stat-sub { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2; }
+  .pd-crumb a, .pd-desc > summary, .pd-kind li a, .pv-label-link { min-height: 44px; }
+  /* Text links in running text: inline ignores min-height, only inline-flex
+     makes them 44 px targets (review a43). */
+  .fc-all a, .pd-foot a, .pd-push a, .pd-head a.badge { display: inline-flex;
+    align-items: center; min-height: 44px; }
+  .kx-pills { margin-left: 0; width: 100%; }
+  .kx-pill { min-height: 44px; padding: 0 14px; font-size: 13px; }
+  /* The three-line row is handled by @container kx (narrow explorer). */
+  /* On the phone first ten rows, so history and neighborhood stay close;
+     "show more" jumps to #kanten-alle and reveals the
+     rest of this page via :target (without JS). */
+  .kx-card .kx-row:nth-of-type(n+11) { display: none; }
+  .kx-card:target .kx-row { display: block; }
+  .kx-card:target .kx-mobile-more { display: none; }
+  .kx-mobile-more { display: block; }
+  .kx-act, .kx-foot a, .kx-empty a { min-height: 44px; }
+  .kx-foot a, .kx-empty a { display: inline-flex; align-items: center; }
+  .fc-row { grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; align-items: start;
+    padding: 8px 4px; }
+  .fc-row .ev-ico { grid-row: span 2; }
+  .fc-text { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3; }
+  .fc-row .fx-rel { grid-column: 2; font-size: 13px; }
+  .pd-board-line a, .ego-legend .ego-full { display: inline-flex; align-items: center;
+    min-height: 44px; }
+  .pd-kind > summary { min-height: 44px; }
+}
+
+/* ---- Reduced motion ------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .pl-row, .kx-pill, .pd-kind > summary, a.pd-stat { transition: none; }
+}

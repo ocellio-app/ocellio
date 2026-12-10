@@ -1,0 +1,23 @@
+{# _tile.html — project tile of the Pulse v3 (spec §5.1 no. 3, pulse_tiles). The
+   tile is a link that sets the feed to the project and keeps actor/type
+   (href = _pulse_query). Project colour via pjb-N → --pj-cur. Texts
+   truncated with an ellipsis carry the full text as title; in "what last"
+   only the text is truncated, the "when" stays (as in the project list). #}
+{% from "_spark.html" import sparkline %}
+{% macro last(x) %}<span class="tile-last" title="{{ x.last_short }}">{% if x.last_short %}<span class="tile-last-t">{{ x.last_what }}</span><span class="tile-last-rel">· {{ x.last_rel }}</span>{% endif %}</span>{% endmacro %}
+{% macro tile(t, href) %}
+<a class="tile{% if t.is_sel %} is-sel{% endif %} pjb-{{ t.pj_idx }}" href="{{ href(projekt=t.id) }}#verlauf"{% if t.is_sel %} aria-current="true"{% endif %}>
+  <span class="tile-head"><span class="pj-pt" aria-hidden="true"></span><b class="tile-title" title="{{ t.title }}" dir="auto">{{ t.title }}</b>{% if t.new_n %}<span class="new-badge" title="{{ _("%(n)s new since your last visit", n=t.new_n) }}">+{{ t.new_n }}</span>{% endif %}</span>
+  {{ sparkline(t.spark) }}
+  {{ last(t) }}
+  <span class="tile-tasks"><span class="tile-segbar" aria-hidden="true">{% for s in t.task_segbar %}<span class="segbar-seg bs-{{ s.state }} {{ s.w_class }}"></span>{% endfor %}</span><span class="tile-tasks-txt">{{ t.task_short }}</span></span>
+  <span class="tile-tags"><span class="mini-tag">{{ t.gh_text }}</span><span class="mini-tag">⇄ {{ ngettext("%(num)s project", "%(num)s projects", t.links_n) }}</span></span>
+</a>
+{% endmacro %}
+{% macro orphan_tile(o, href) %}
+<a class="tile tile-orphan{% if o.is_sel %} is-sel{% endif %}" href="{{ href(projekt='ohne') }}#verlauf"{% if o.is_sel %} aria-current="true"{% endif %}>
+  <span class="tile-head"><span class="pj-pt" aria-hidden="true"></span><b class="tile-title">{{ _("No project") }}</b>{% if o.new_n %}<span class="new-badge" title="{{ _("%(n)s new since your last visit", n=o.new_n) }}">+{{ o.new_n }}</span>{% endif %}</span>
+  {{ sparkline(o.spark) }}
+  {{ last(o) }}
+</a>
+{% endmacro %}

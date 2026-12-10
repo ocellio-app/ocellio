@@ -1,0 +1,211 @@
+# Example: production compose for ocellio on Coolify, one hosting option among
+# many (the self-host path is docker-compose.yml in the repository root).
+#
+# Paths (build: ., ./backup, ./sidecar) are relative to the repository root:
+# Coolify runs compose with the repository root as project directory. Run it
+# by hand the same way, from the repository root:
+#   docker compose --project-directory . -f deploy/coolify/docker-compose.yml up -d
+#
+# Every instance-specific value comes from Coolify environment variables, none
+# has a default here: OCELLIO_PUBLIC_ORIGIN and OCELLIO_RP_ID (domain and
+# WebAuthn relying party), OCELLIO_INSTANCE and OCELLIO_BACKUP_AGE_RECIPIENTS
+# (backup), plus the secrets POSTGRES_PASSWORD, OCELLIO_DATABASE_URL,
+# OCELLIO_ADMIN_TOKEN_HASH and OCELLIO_WEBHOOK_ENC_KEY.
+#
+# Differences from the self-host docker-compose.yml:
+#   - No host port mappings — Coolify/Traefik routes the domain to the app
+#     container's port 8080 by Host header.
+#   - Backups go to a fixed host directory (Coolify does not accept variables
+#     in volume sources), where another machine can pull them.
+#   - WebAuthn RP id/origin are pinned to the instance domain (anti-phishing).
+
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ocellio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ocellio
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ocellio -d ocellio"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      # Coolify magic: marks `app` as the web service on port 8080 and binds
+      # the domain (Traefik Host route + LE cert) — the API can't set
+      # docker_compose_domains, so it's declared here in the compose.
+      SERVICE_FQDN_APP_8080: ${OCELLIO_PUBLIC_ORIGIN}
+      # Release identity for GET /health: deliberately NOT wired here. Coolify
+      # writes its predefined SOURCE_COMMIT per deploy into the .env it attaches
+      # to every service, and the app reads it directly (settings.git_sha).
+      # Referencing that variable in this file would make Coolify store a
+      # variable of the same name, which then shadows the per-deploy value
+      # forever (D12). tests/test_version.py guards against it.
+      # Fernet key for webhook secrets at rest (GitHub-App webhook secret in
+      # github_app, github HMAC secrets in webhook_sources). Only `app` needs it:
+      # the hook routes, /webhooks and /integrations/github run here; the embed
+      # and curator workers never import ocellio.crypto. Set in Coolify since
+      # 2026-06-26; losing it costs one re-paste of the secret, not the app.
+      OCELLIO_WEBHOOK_ENC_KEY: ${OCELLIO_WEBHOOK_ENC_KEY}
+      OCELLIO_DATABASE_URL: ${OCELLIO_DATABASE_URL}
+      OCELLIO_SECRET_KEY: ${OCELLIO_SECRET_KEY}
+      OCELLIO_ADMIN_TOKEN_HASH: ${OCELLIO_ADMIN_TOKEN_HASH}
+      # Real BGE-M3 embeddings via the sidecar (embed-only on this RAM-tight host).
+      OCELLIO_STUB_SIDECAR: "false"
+      OCELLIO_SIDECAR_URL: http://sidecar:8000
+      OCELLIO_RP_ID: ${OCELLIO_RP_ID}
+      OCELLIO_RP_NAME: ocellio
+      OCELLIO_RP_ORIGIN: ${OCELLIO_PUBLIC_ORIGIN}
+      # Identity issuer (SECURITY.md, Identity issuer). Empty defaults keep it off;
+      # set all of them in the instance's environment to switch it on.
+      OCELLIO_IDENTITY_ISSUER_URL: ${OCELLIO_IDENTITY_ISSUER_URL:-}
+      OCELLIO_IDENTITY_CLIENT_ID: ${OCELLIO_IDENTITY_CLIENT_ID:-}
+      OCELLIO_IDENTITY_CLIENT_SECRET: ${OCELLIO_IDENTITY_CLIENT_SECRET:-}
+      OCELLIO_IDENTITY_OWNER_EMAIL: ${OCELLIO_IDENTITY_OWNER_EMAIL:-}
+      OCELLIO_IDENTITY_CEILING_PERMISSION: ${OCELLIO_IDENTITY_CEILING_PERMISSION:-}
+      OCELLIO_IDENTITY_CEILING_CONTEXTS: ${OCELLIO_IDENTITY_CEILING_CONTEXTS:-}
+      OCELLIO_IDENTITY_CEILING_KINDS: ${OCELLIO_IDENTITY_CEILING_KINDS:-}
+      OCELLIO_IDENTITY_TIMEOUT_S: ${OCELLIO_IDENTITY_TIMEOUT_S:-3.0}
+      OCELLIO_IDENTITY_TOKEN_PREFIX: ${OCELLIO_IDENTITY_TOKEN_PREFIX:-kst_}
+      # Transactional mail via Postal (ocellio.mail — magic-link foundation).
+      # Empty defaults keep mail disabled until the Coolify env sets all three.
+      OCELLIO_POSTAL_URL: ${OCELLIO_POSTAL_URL:-}
+      OCELLIO_POSTAL_API_KEY: ${OCELLIO_POSTAL_API_KEY:-}
+      OCELLIO_MAIL_FROM: ${OCELLIO_MAIL_FROM:-}
+      # S3-D retrieval-feedback — the recorder lives in search (this service); must
+      # share the SAME flag as curator-worker (which runs the scan). OFF by default.
+      OCELLIO_CURATOR_RETRIEVAL_FEEDBACK_ENABLED: ${OCELLIO_CURATOR_RETRIEVAL_FEEDBACK_ENABLED:-false}
+      OCELLIO_CURATOR_RETRIEVAL_TOPK: ${OCELLIO_CURATOR_RETRIEVAL_TOPK:-5}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "8080"
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "python -c \"import urllib.request,sys; r=urllib.request.urlopen('http://localhost:8080/health'); sys.exit(0 if r.status==200 else 1)\""
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  worker:
+    build: .
+    restart: unless-stopped
+    environment:
+      OCELLIO_DATABASE_URL: ${OCELLIO_DATABASE_URL}
+      OCELLIO_STUB_SIDECAR: "false"
+      OCELLIO_SIDECAR_URL: http://sidecar:8000
+    command: ["python", "-m", "ocellio.embed.worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Curator worker — drains the curator_queue outbox and runs the self-improvement
+  # mechanics scoped to each triggered node (event-driven; ADR ocellio:06a20285).
+  # No sidecar needed: scoped consolidation compares stored embeddings/titles in SQL.
+  curator-worker:
+    build: .
+    restart: unless-stopped
+    environment:
+      OCELLIO_DATABASE_URL: ${OCELLIO_DATABASE_URL}
+      # S3-B LLM relation-naming — OFF until both the flag and a key are set in Coolify.
+      # Empty/unset => disabled (worker falls back to the mechanical 'mentions' linker).
+      OCELLIO_LLM_RELATION_NAMING_ENABLED: ${OCELLIO_LLM_RELATION_NAMING_ENABLED:-false}
+      OCELLIO_LLM_API_KEY: ${OCELLIO_LLM_API_KEY:-}
+      OCELLIO_LLM_MODEL: ${OCELLIO_LLM_MODEL:-claude-haiku-4-5-20251001}
+      OCELLIO_LLM_TIMEOUT: ${OCELLIO_LLM_TIMEOUT:-8.0}
+      # S3-C schema-evolution (alias clustering) — OFF until enabled in Coolify.
+      OCELLIO_CURATOR_SCHEMA_EVOLUTION_ENABLED: ${OCELLIO_CURATOR_SCHEMA_EVOLUTION_ENABLED:-false}
+      OCELLIO_CURATOR_SCHEMA_INTERVAL: ${OCELLIO_CURATOR_SCHEMA_INTERVAL:-3600.0}
+      OCELLIO_CURATOR_ALIAS_SIM_THRESHOLD: ${OCELLIO_CURATOR_ALIAS_SIM_THRESHOLD:-0.58}
+      # S3-D retrieval-feedback (co-retrieval → weak links) — the scan runs here; must
+      # share the SAME enabled flag as the app (which records the signal). OFF by default.
+      OCELLIO_CURATOR_RETRIEVAL_FEEDBACK_ENABLED: ${OCELLIO_CURATOR_RETRIEVAL_FEEDBACK_ENABLED:-false}
+      OCELLIO_CURATOR_RETRIEVAL_INTERVAL: ${OCELLIO_CURATOR_RETRIEVAL_INTERVAL:-3600.0}
+      OCELLIO_CURATOR_RETRIEVAL_MIN_COUNT: ${OCELLIO_CURATOR_RETRIEVAL_MIN_COUNT:-3}
+      # S3 promotion (emerging → established registry proposals) — ON by default
+      # (mechanical, staged-only, no external deps); set false in Coolify to disable.
+      OCELLIO_CURATOR_PROMOTION_ENABLED: ${OCELLIO_CURATOR_PROMOTION_ENABLED:-true}
+      OCELLIO_CURATOR_PROMOTION_INTERVAL: ${OCELLIO_CURATOR_PROMOTION_INTERVAL:-3600.0}
+      OCELLIO_CURATOR_PROMOTION_MIN_COUNT: ${OCELLIO_CURATOR_PROMOTION_MIN_COUNT:-10}
+    command: ["python", "-m", "ocellio.curator.worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Backup sidecar (ADR-BR 06ad35e1): hourly pg_dump | age into
+  # /srv/ocellio-backup/<instance>/ on the host, 48 h kept; another machine can
+  # pull the files (for example over a read-only rsync rooted at that directory,
+  # so one key per server covers every instance on it). Only PUBLIC age keys
+  # live in the environment — keep the private keys offline; without a valid
+  # recipient the container refuses to start, so there is never a plaintext
+  # dump. The sidecar creates its instance directory itself; prepare the root
+  # once per server (owner 70, a backup group, mode 2750). If the root is
+  # missing Docker creates it root-owned, every run then logs "backup: FAILED"
+  # and the app is unaffected.
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    # One UID per instance on a shared server (task 06ad4907): the instance
+    # directory is prepared 2750 <uid>:ocellio-backup below a root the sidecar
+    # cannot write, so one instance's sidecar can neither delete nor replace
+    # another's dumps. Default 70 (postgres) keeps a single-instance server as is.
+    user: "${OCELLIO_BACKUP_UID:-70}:${OCELLIO_BACKUP_UID:-70}"
+    environment:
+      OCELLIO_INSTANCE: ${OCELLIO_INSTANCE}
+      OCELLIO_BACKUP_DIR: /backup/${OCELLIO_INSTANCE}
+      OCELLIO_BACKUP_AGE_RECIPIENTS: ${OCELLIO_BACKUP_AGE_RECIPIENTS}
+      OCELLIO_BACKUP_INTERVAL_MIN: ${OCELLIO_BACKUP_INTERVAL_MIN:-60}
+      OCELLIO_BACKUP_KEEP_HOURS: ${OCELLIO_BACKUP_KEEP_HOURS:-48}
+      PGHOST: postgres
+      PGUSER: ocellio
+      PGDATABASE: ocellio
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # Fixed root: Coolify refuses variables in volume sources (a54 deploy failed).
+      - /srv/ocellio-backup:/backup
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # BGE-M3 embedding sidecar — EMBED-ONLY on this host (reranker not loaded) to
+  # keep RAM ~2.3 GB instead of ~4.5 GB. mem_limit contains any OOM to this
+  # container (protects other apps on a shared host; swap on the host is a load
+  # cushion). First boot downloads ~2.3 GB into model_cache, hence the
+  # long healthcheck start_period. app/worker do NOT depend_on it: login/dashboard
+  # work without it and search fail-opens to lexical-only while it warms.
+  sidecar:
+    build: ./sidecar
+    restart: unless-stopped
+    environment:
+      OCELLIO_SIDECAR_ENABLE_RERANK: "false"
+      OCELLIO_SIDECAR_DEVICE: cpu
+    mem_limit: 3500m
+    mem_reservation: 1g
+    volumes:
+      - model_cache:/root/.cache/huggingface
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "python -c \"import urllib.request,sys; r=urllib.request.urlopen('http://localhost:8000/health'); sys.exit(0 if r.status==200 else 1)\""
+      interval: 30s
+      timeout: 10s
+      retries: 40
+      start_period: 600s
+
+volumes:
+  pgdata:
+  model_cache:

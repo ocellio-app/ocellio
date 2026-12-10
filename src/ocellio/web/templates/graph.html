@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Graph — ocellio{% endblock %}
+{% block body_class %}graph-page{% endblock %}
+
+{% block content %}
+{# Graph v3 (Spec §5.6, a47): canvas with project hulls, "new" glow and cross
+   edges, the control bar (time travel over 14 day stages, layers) and the
+   sidebar — "What has moved" (/api/graph/moved) or the selected node.
+   Desktop route: mobile keeps the ego graph on the pages (ADR G5). All data
+   comes from /api/graph?timeline=1; read-only over the graph. #}
+<h1 class="sr-only">Graph</h1>
+<div class="graph-layout">
+  <div class="graph-stage">
+    <div id="graph-container" class="ecosystem-graph" data-kind-palette='{{ graph_palette|tojson }}'>
+      <svg id="graph-svg" width="100%" height="100%" aria-label="{{ _("Knowledge graph") }}"></svg>
+      <div id="graph-tooltip" class="graph-tooltip"></div>
+
+      <div id="graph-stand" class="graph-stand" aria-live="polite">
+        <span class="gs-label">{{ _("As of") }}</span>
+        <span id="graph-stand-value" class="gs-value">{{ _("now") }}</span>
+        <span id="graph-stand-count" class="gs-count"></span>
+      </div>
+
+      <aside id="graph-legend" class="is-collapsed">
+        <button type="button" class="graph-legend-toggle" data-legend-toggle aria-expanded="false" aria-controls="graph-legend-body">
+          <svg class="gl-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+          <span>{{ _("Filter") }}</span>
+          <svg class="gl-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="graph-legend-body" id="graph-legend-body">
+          <div class="graph-context-section">
+            <label class="graph-micro-label" for="graph-context-filter">{{ _("Context") }}</label>
+            <select id="graph-context-filter">
+              <option value="">{{ _("all") }}</option>
+            </select>
+          </div>
+
+          <div class="graph-micro-label">{{ _("Kinds") }}</div>
+          {% for kind, initial, color in graph_kinds %}
+          <label class="graph-kind-row">
+            <input type="checkbox" checked data-kind-filter="{{ kind }}" class="kf-{{ kind }}">
+            <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="{{ color }}22" stroke="{{ color }}" stroke-width="1.5"/><text x="7" y="10" text-anchor="middle" font-size="7" font-weight="700" fill="{{ color }}">{{ initial }}</text></svg>
+            <span>{{ kind }}</span>
+          </label>
+          {% endfor %}
+
+          <div class="graph-relation-section">
+            <div class="graph-micro-label">{{ _("Relations") }}</div>
+            <div id="graph-relation-filters"></div>
+          </div>
+
+          <div class="graph-asof-section">
+            <label class="graph-micro-label" for="graph-asof-date">{{ _("Fixed date") }}</label>
+            <form method="get" action="/graph" class="asof-form">
+              <input type="date" id="graph-asof-date" name="as_of" aria-label="{{ _("Graph as of a date") }}">
+              <button type="submit">{{ _("show") }}</button>
+            </form>
+          </div>
+
+          <div class="graph-meta-section">
+            <div class="graph-micro-label">{{ _("Numbers") }}</div>
+            <div id="graph-meta"></div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="graph-keyhint">◀ ▶ {{ _("time travel") }} · ↵ {{ _("detail") }} · Esc {{ _("close") }}</div>
+    </div>
+
+    <div id="graph-controls" class="graph-controls">
+      <div class="gc-row">
+        <button type="button" id="graph-play" class="gc-play" aria-pressed="false" aria-label="{{ _("Play time travel") }}">▶</button>
+        <span class="gc-label" id="graph-slider-label">{{ _("Time travel") }}</span>
+        <div class="gc-track">
+          <div class="gc-marker-row"><span id="graph-marker" class="gc-marker" hidden>{{ _("last here") }} ▼</span></div>
+          <input type="range" id="graph-slider" min="0" max="13" step="1" value="13" aria-labelledby="graph-slider-label" aria-valuetext="{{ _("now") }}">
+          <div class="gc-ends"><span id="graph-slider-first"></span><span id="graph-slider-last">{{ _("today") }}</span></div>
+        </div>
+      </div>
+      <div class="gc-row gc-row-2">
+        <span id="graph-stand-hint" class="gc-hint">{{ _("As of: now") }}</span>
+        <span class="gc-layers" role="group" aria-label="{{ _("Layers") }}">
+          <span class="gc-layers-label" aria-hidden="true">{{ _("Layers") }}</span>
+          <button type="button" class="layer-pill" data-layer="hulls" aria-pressed="true"><span class="lp-sw lp-hulls" aria-hidden="true"></span>{{ _("Project hulls") }}</button>
+          <button type="button" class="layer-pill" data-layer="cross" aria-pressed="true"><span class="lp-sw lp-cross" aria-hidden="true"></span>{{ _("Project ↔ project") }}</button>
+          <button type="button" class="layer-pill" data-layer="quiet" aria-pressed="true"><span class="lp-sw lp-quiet" aria-hidden="true"></span>{{ _("Quiet nodes") }}</button>
+          <button type="button" class="layer-pill" data-layer="labels" aria-pressed="true"><span class="lp-sw lp-labels" aria-hidden="true"></span>{{ _("Labels") }}</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="graph-side" aria-label="{{ _("Sidebar") }}">
+    <section id="graph-feed" class="gm">
+      <div class="gm-head">
+        <h2 class="gm-title">{{ _("What has moved") }}</h2>
+        <p class="gm-help">{{ _("Tap a node: its neighbors light up, the rest steps back. Time travel below plays back the 14 days.") }}</p>
+        <p id="graph-feed-since" class="gm-since"></p>
+        <label class="gf-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          <input type="search" id="graph-feed-search" placeholder="{{ _("Filter events…") }}" autocomplete="off" aria-label="{{ _("Filter events") }}">
+        </label>
+      </div>
+      <div id="graph-feed-list" class="gm-list feed-scroll"></div>
+      <div class="gm-legend" aria-label="{{ _("Legend") }}">
+        <span><span class="lg-new" aria-hidden="true"></span>{{ _("new since you") }}</span>
+        <span><span class="lg-edge" aria-hidden="true"></span>{{ _("new edge") }}</span>
+        <span><span class="lg-size" aria-hidden="true"></span>{{ _("size = edges") }}</span>
+        <span><span class="lg-cross" aria-hidden="true"></span>{{ _("Project ↔ project") }}</span>
+      </div>
+    </section>
+
+    <section id="graph-panel" class="graph-panel" hidden aria-labelledby="graph-panel-title">
+      <div class="gp-head">
+        <div class="gp-top">
+          <span id="graph-panel-badge" class="g-kb" aria-hidden="true"></span>
+          <span id="graph-panel-kind" class="gp-kind"></span>
+          <span id="graph-panel-project" class="gp-project"></span>
+          <button type="button" id="graph-panel-close" class="gp-close" aria-label="{{ _("Close selection") }}">×</button>
+        </div>
+        <h2 id="graph-panel-title" class="gp-title" dir="auto"></h2>
+        <p id="graph-panel-meta" class="gp-meta"></p>
+        <div class="gp-actions">
+          <a id="graph-panel-open" class="gp-open" href="#">{{ _("Open") }} →</a>
+          <button type="button" id="graph-panel-focus" class="gp-focus" aria-pressed="false">{{ _("Neighborhood only") }}</button>
+        </div>
+        <div id="graph-panel-trail" class="graph-panel-trail" aria-label="{{ _("Navigation trail") }}"></div>
+      </div>
+      <p class="gp-sec">{{ _("Connections") }}</p>
+      <div id="graph-panel-neighbors" class="graph-panel-neighbors"></div>
+    </section>
+  </aside>
+</div>
+
+<script src="/assets/{{ asset_v }}/d3.v7.min.js"></script>
+{# graph view as namespace modules (a46, a47): graph-core.js first, graph.js (init) last #}
+<script src="/assets/{{ asset_v }}/graph-core.js"></script>
+<script src="/assets/{{ asset_v }}/graph-hulls.js"></script>
+<script src="/assets/{{ asset_v }}/graph-labels.js"></script>
+<script src="/assets/{{ asset_v }}/graph-render.js"></script>
+<script src="/assets/{{ asset_v }}/graph-panel.js"></script>
+<script src="/assets/{{ asset_v }}/graph-legend.js"></script>
+<script src="/assets/{{ asset_v }}/graph-time.js"></script>
+<script src="/assets/{{ asset_v }}/graph-feed.js"></script>
+<script src="/assets/{{ asset_v }}/graph.js"></script>
+{% endblock %}

@@ -1,0 +1,162 @@
+{# Help text, English (task 06b09311). Same structure as _help_de.html:
+   test_help_i18n.py compares the two. #}
+<article class="entity">
+  <h2>How ocellio works</h2>
+  <p class="muted">A self-improving knowledge graph on PostgreSQL + pgvector — for
+     humans and LLM agents. The model is deliberately <strong>soft-typed and
+     emergent</strong>: structure grows from use and is kept clean by continuous
+     curation, not by upfront schema rules.</p>
+
+  <section class="body">
+    <h2>The data model (reduced &amp; emergent)</h2>
+    <pre>There is ONE node type. Everything is a "node" with:
+  • title      — required
+  • context    — required (a namespace; any string, created on first use)
+  • kind       — OPTIONAL, a free-form descriptive tag (concept, decision,
+                 fact, project, task, …). Not an enforced type.
+  • body       — OPTIONAL free text
+  • properties — OPTIONAL free-form JSON (no fixed schema)
+
+Edges are relations between two nodes with a free-form label (part_of,
+depends_on, supersedes, …) and are temporal (valid_from / valid_to).
+
+kind and relation are HINTS, never constraints. Variants canonicalise
+("Secret", "se-cret", "SECRET" → secret); a kind may be auto-mapped to an
+existing one. Types/relations EMERGE from usage — the dashboard counts and
+lists only what has actually been observed, not a fixed taxonomy.</pre>
+
+    <h2>Minimum to create an entity</h2>
+    <pre>A title and a context. That's it. Everything else is optional and can be
+added later. Example (via an agent / MCP):
+    save_entity(title="pgvector tuning", context="dev")
+You can enrich it incrementally: add a kind, a body, properties, and edges
+to other nodes as the picture fills in.</pre>
+
+    <h2>What WORKS</h2>
+    <pre>• Add nodes with just a title + context; enrich anytime.
+• Free-form kinds, relations and JSON properties — no schema migration.
+• Multiple contexts (namespaces) side by side.
+• Hybrid search: keyword (always) + semantic vector search (BGE-M3) — ⌘K / Ctrl-K.
+• Temporal edges: relations can be invalidated without deleting history.
+• Full audit + revert: every change is an append-only event (see /audit).
+• Self-improvement: a curator consolidates duplicates, auto-links related
+  nodes, evolves the emergent schema, and learns from retrieval — automatically
+  above a confidence threshold, otherwise as staged proposals.</pre>
+
+    <h2>What does NOT work (by design)</h2>
+    <pre>• No enforced schema / required fields beyond title + context. Cleanliness
+  comes from curation, not validation — don't expect the graph to reject a
+  "wrong" kind; it will canonicalise or let the curator reconcile it.
+• The dashboard is READ-ONLY over the graph. You cannot create, edit, link
+  or archive nodes here — that happens only through the MCP agent surface.
+• kind and context are set at creation. Updates patch title / body / properties
+  only; to re-home or re-type, merge or re-create.
+• Secrets (kind=secret) are never shown, searched or shared in the browser —
+  readable only via the MCP get_entity tool with an admin token.
+• Vector search needs the embedder; if it is unavailable, search degrades to
+  keyword-only rather than failing.</pre>
+
+    <h2>Connecting an agent (MCP)</h2>
+    <p class="muted">Agents read and WRITE the graph over MCP at <code>{{ mcp_endpoint }}</code>
+       with a personal token (Bearer). Create one on <a href="/settings/sign-in">/settings/sign-in</a>
+       (scope: read / write / admin, optional context + kind limits, optional expiry);
+       the plaintext token is shown exactly once, with ready-to-paste snippets.</p>
+    <p class="muted">Claude Code (CLI) — replace <code>pt_YOUR_TOKEN</code>:</p>
+    <pre>claude mcp add ocellio --transport http \
+  --header "Authorization: Bearer pt_YOUR_TOKEN" \
+  {{ mcp_endpoint }}</pre>
+    <p class="muted">Claude Desktop / <code>mcp.json</code>:</p>
+    <pre>{
+  "mcpServers": {
+    "ocellio": {
+      "type": "http",
+      "url": "{{ mcp_endpoint }}",
+      "headers": { "Authorization": "Bearer pt_YOUR_TOKEN" }
+    }
+  }
+}</pre>
+    <p class="muted">Claude web (claude.ai): Settings → Connectors → Add custom connector →
+       <code>{{ mcp_endpoint }}</code> — OAuth handles auth automatically (consent screen,
+       no token needed).</p>
+
+    <h2>GitHub &amp; commits</h2>
+    <p class="muted">Repos attach to projects through a GitHub app: no webhook per repo,
+       no secret in your hands, every push visible. <code>properties.github_repo</code> on
+       the project (<code>owner/name</code>) is the single source of truth — set by the agent
+       or the admin, never learned from pushes.</p>
+    <pre>One-time setup (admin, ~7 minutes):
+  1. OCELLIO_WEBHOOK_ENC_KEY is set (a Fernet key, see .env.example).
+  2. /integrations/github → "Create GitHub app ↗" → on GitHub "Create GitHub App".
+     ocellio stores only the app ID, slug and webhook secret (encrypted);
+     the PEM and client secret are discarded — ocellio never calls GitHub.
+  3. Owner checklist: install the app once per account or organization,
+     "All repositories" recommended (zero clicks for every further repo).
+
+Connect a repo (per repo, zero clicks):
+  Agent:  connect_repo(project_id, "owner/name")   ← MCP tool, one call
+  Admin:  /integrations/github → "choose a project" dropdown on the repo
+
+Badges on the project:
+  GitHub ✓                                  push within the freshness window
+  GitHub ✓ · waiting for the first push     installed, no push yet
+  GitHub ⚠ quiet for N days                 last push older than the window
+  GitHub app missing                        repo set, but no app created
+  Install the GitHub app for &lt;owner&gt; ↗   owner without installation (admin link)
+  Allow the repo on GitHub ↗                installation "selected" without this repo</pre>
+    <p class="muted">Commits reference entities with a trailer. Short ID = the
+       <strong>last 8 hex</strong> of the entity UUID
+       (<code>06aa17bc-609c-70c0-8000-fec4e7737423</code> becomes <code>e7737423</code>),
+       resolved against the project's members; a full UUID or entity URL always works.</p>
+    <pre>feat(api): rate limit for /hooks
+
+Refs: e7737423, 06aa17bc-609c-70c0-8000-fec4e7737423
+Closes: https://&lt;host&gt;/entities/&lt;uuid&gt;      ← works like Refs (no auto-close)
+
+Trailers start a line (Refs:/Closes:, optional ocellio:, comma list);
+legacy [[uuid]] / [[entities:uuid]] stays valid. Short IDs that cannot be
+resolved are named in the push line.</pre>
+    <pre>What a push shows:
+  Pulse / project history  "GitHub pushed 3 commits · &lt;project&gt;" — one link to
+                           GitHub per commit + branch chip, condensed per day and project
+  Project header           last push, branch and commit count + badge
+  Graph                    only referenced commits become commit nodes
+                           (implements → target, part_of → project); all other
+                           pushes are signs of life without graph noise</pre>
+    <h2>Signing in &amp; your credentials</h2>
+    <pre>Sign-in is usernameless passkeys — "Sign in with passkey" on /login (first run:
+/bootstrap with the admin token to register the first passkey). Manage them all on
+/settings (overview with the setup checklist), then one page per area:
+  /settings/profile — your name, email and the interface language
+  /settings/sign-in — passkeys (up to 3; one must remain), signed-in devices, your pt_ tokens
+  /settings/agents  — your agents and the apps (e.g. claude.ai) you approved; revoke anytime
+  /shares — one-time, public, read-only share links (passkey step-up, non-secret)</pre>
+
+    <h2>Keyboard</h2>
+    <pre>⌘K / Ctrl-K — search. On an entity page the empty palette lists the
+              entity's neighbors first; typing filters them, then falls
+              back to global search.
+j / k         — move through entity cards and connections · Enter — open
+Backspace     — go back
+[ / ]         — walk a supersedes chain (older / newer version)
+
+Graph:  click — inspect a node (panel with its relations)
+        shift-click — re-center the ego view on that node
+        double-click — open the entity page
+        "graph" next to Connections — this entity's 2-hop neighborhood
+
+Hover an entity link — preview card (title, status, excerpt)
+Shift-click an entity link — peek slide-over (browse without leaving the page)
+Time travel — pick a date ("view as of") on an entity page or the graph:
+        connections show as they were then; node fields stay current.
+History — every entity page lists its event log (who changed what, when);
+        the version badge jumps to it.</pre>
+
+    {% if is_admin %}
+    <h2>Admin</h2>
+    <pre>/users — create / deactivate users, reset a user's token.
+/audit — the append-only event log with filters.
+/integrations/github — create the GitHub app, installations, assign repo ↔ project.
+/webhooks — generic webhook sources (whk_ token for POST /hooks/generic).</pre>
+    {% endif %}
+  </section>
+</article>

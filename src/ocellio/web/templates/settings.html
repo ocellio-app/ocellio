@@ -1,0 +1,433 @@
+{% extends "_settings_layout.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}{{ _("Settings") }} — ocellio{% endblock %}
+{% macro scope_str(t) %}{{ t.scope_permission }}{% if t.scope_contexts %} · ctx:{{ t.scope_contexts | join(",") }}{% endif %}{% if t.scope_kinds %} · kinds:{{ t.scope_kinds | join(",") }}{% endif %}{% endmacro %}
+{% block head_title %}{{ section_title }}{% endblock %}
+{% block head_lede %}{{ section_lede }}{% endblock %}
+
+{% block settings_body %}
+  {# ---- Profile (AO3, G6): own name and email. Every change lands in the auth log
+         with old and new value; the history hangs on the UUID. ---- #}
+  {% if profile %}
+  {% if "profile" in visible %}
+  <section id="profile" class="card set-section">
+    <h2>{{ _("Profile") }}</h2>
+    <p class="muted">{% trans trimmed %}Your name as others see it, in Pulse, the audit log and next to your agents.
+       Renaming changes only the display; your history stays with your account.{% endtrans %}</p>
+    <form method="post" action="/settings/profile" class="set-form set-profile">
+      {{ csrf_field(csrf_token) }}
+      <label>{{ _("Name") }} <input name="name" type="text" required maxlength="64"
+                         pattern="[a-zA-Z0-9_.\- ]+" value="{{ profile.name }}"></label>
+      <label>{{ _("Email") }} <input name="email" type="email" required maxlength="254"
+                          value="{{ profile.email }}"></label>
+      <button type="submit" class="btn-primary">{{ _("Save profile") }}</button>
+    </form>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  {# ---- Language (task 06b09311): the interface only; content stays in its own
+         language. With a session the choice is saved on the account (users.locale). ---- #}
+  {% if "language" in visible %}
+  <section id="language" class="card set-section">
+    <h2>{{ _("Language") }}</h2>
+    <p class="muted">{{ _("Only menus, buttons and messages change. Your entries stay in the language they were written in. Without a choice, ocellio uses English.") }}</p>
+    <p class="set-lang">
+      <a href="/lang/en?next=/settings/profile" lang="en"{% if ui_lang == "en" %} aria-current="true"{% endif %}>English</a>
+      <a href="/lang/de?next=/settings/profile" lang="de"{% if ui_lang == "de" %} aria-current="true"{% endif %}>Deutsch</a>
+    </p>
+  </section>
+  {% endif %}
+
+  {# ---- My agents (AO3; ADR-AO E2, E7; G3, G7): one token per agent,
+         rotating replaces it, lifetime prefilled to 90 days, empty = unlimited. ---- #}
+  {% if section == "agents" %}{% include "_prompts_callout.html" %}{% endif %}
+  {% if "agents" in visible %}
+  <section id="agents" class="card set-section">
+    <h2>{{ _("My agents") }}</h2>
+    <p class="muted">{% trans trimmed owner=(profile.name if profile else _("you")) %}An agent acts in your name over MCP and is shown as
+       “Agent ({{ owner }})”. It never gets more than you have, never admin rights and
+       never a web sign-in. If your account is deactivated, your agents stop at once.
+       Each agent has exactly one token; rotating replaces it. Parallel runners should be
+       separate agents.{% endtrans %}</p>
+    {% if agents_expiring %}
+    <p class="flash agent-warn" role="status">
+      {% trans trimmed count=agents_expiring | length, days=agent_warn_days, names=agents_expiring | map(attribute="name") | join(", ") %}{{ count }} agent token expires within {{ days }} days: {{ names }}. Rotate it below.{% pluralize %}{{ count }} agent tokens expire within {{ days }} days: {{ names }}. Rotate them below.{% endtrans %}</p>
+    {% endif %}
+
+    <div class="set-tbl">
+    <table class="entities">
+      <thead><tr><th>{{ _("Agent") }}</th><th>{{ _("Rights") }}</th><th>{{ _("Last used") }}</th><th>{{ _("Expires") }}</th><th></th></tr></thead>
+      <tbody>
+      {% for a in agents %}
+      <tr>
+        <td>{{ a.name }}
+          {% if a.subject %}<span class="muted mono" title="{{ a.subject }}">{{ a.subject }}</span>
+          <span class="tag" title="{{ a.issuer }}">{{ _("from the identity issuer") }}</span>{% endif %}
+          {% if not a.is_active %}<span class="tag">{{ _("deactivated") }}</span>
+          {% elif a.subject %}
+          {% elif not a.has_token %}<span class="tag">{{ _("no active token") }}</span>
+          {% elif a.expiring_soon %}<span class="tag">{{ _("expires soon") }}</span>{% endif %}</td>
+        <td>{{ a.ceiling_permission }}{% if a.ceiling_contexts %} · ctx:{{ a.ceiling_contexts | join(",") }}{% endif %}{% if a.ceiling_kinds %} · kinds:{{ a.ceiling_kinds | join(",") }}{% endif %}</td>
+        <td class="nowrap">{% if a.subject %}—{% else %}{{ a.last_used_at | dt("never") }}{% endif %}</td>
+        <td class="nowrap">{% if a.has_token %}{{ a.expires_at | dt("never") }}{% else %}—{% endif %}</td>
+        <td class="actions-cell"><div class="row-actions">
+          {% if a.is_active %}
+          {% if a.subject %}
+          <details class="agent-narrow"><summary>{{ _("Narrow rights") }}</summary>
+            <form method="post" action="/agents/{{ a.id }}/ceiling">
+              {{ csrf_field(csrf_token) }}
+              <label>{{ _("Permission") }}
+                <select name="permission">
+                  <option value="read">read</option>
+                  {% if a.ceiling_permission != "read" %}<option value="write" selected>write</option>{% endif %}
+                </select></label>
+              <fieldset><legend>{{ _("Contexts (none = unchanged)") }}</legend>
+                {% for c in (a.ceiling_contexts or agent_contexts) %}<label class="chk"><input type="checkbox" name="scope_contexts" value="{{ c }}">{{ c }}</label>{% endfor %}
+              </fieldset>
+              <fieldset><legend>{{ _("Kinds (none = unchanged)") }}</legend>
+                {% for k in (a.ceiling_kinds or agent_kinds) %}<label class="chk"><input type="checkbox" name="scope_kinds" value="{{ k }}">{{ k }}</label>{% endfor %}
+              </fieldset>
+              <button type="submit">{{ _("Save narrower rights") }}</button>
+            </form>
+          </details>
+          {% else %}
+          <form method="post" action="/agents/{{ a.id }}/rotate" class="inline-form confirm-form"
+                data-confirm="{{ _("Rotate the token of %(name)s? The old token stops working now.", name=a.name) }}">
+            {{ csrf_field(csrf_token) }}
+            <label class="sr-only" for="rot-{{ a.id }}">{{ _("Lifetime in days") }}</label>
+            <input id="rot-{{ a.id }}" name="expires_in_days" type="number" min="1" max="3650"
+                   value="{{ agent_default_days }}" class="days-input" title="{{ _("Days (blank = unlimited)") }}">
+            <button type="submit">{{ _("Rotate") }}</button></form>
+          {% endif %}
+          <form method="post" action="/agents/{{ a.id }}/deactivate" class="inline-form confirm-form"
+                data-confirm="{{ _("Deactivate %(name)s for good? Its token stops working now.", name=a.name) }}">
+            {{ csrf_field(csrf_token) }}<button type="submit" class="btn-ghost btn-danger">{{ _("Deactivate") }}</button></form>
+          {% else %}<span class="muted">—</span>{% endif %}
+        </div></td>
+      </tr>
+      {% endfor %}
+      {% if not agents %}<tr><td colspan="5" class="muted">{{ _("No agents yet.") }}</td></tr>{% endif %}
+      </tbody>
+    </table>
+    </div>
+
+    <div class="token-create">
+      <h3>{{ _("Create an agent") }}</h3>
+      <form method="post" action="/agents/create">
+        {{ csrf_field(csrf_token) }}
+        <label>{{ _("Name") }} <input name="name" type="text" required maxlength="64"
+                           pattern="[a-zA-Z0-9_.\- ]+" placeholder="{{ _("e.g. laptop-claude") }}"></label>
+        <label>{{ _("Permission") }}
+          <select name="permission">
+            {% for p in agent_permissions %}<option value="{{ p }}"{{ ' selected' if p == agent_permissions[-1] else '' }}>{{ p }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>{{ _("Token lifetime in days (blank = unlimited)") }}
+          <input name="expires_in_days" type="number" min="1" max="3650"
+                 value="{{ agent_default_days }}"></label>
+        {% if agent_contexts %}
+        <fieldset><legend>{{ _("Contexts (none = all you may use)") }}</legend>
+          {% for c in agent_contexts %}<label class="chk"><input type="checkbox" name="scope_contexts" value="{{ c }}">{{ c }}</label>{% endfor %}
+        </fieldset>
+        {% endif %}
+        {% if agent_kinds %}
+        <fieldset><legend>{{ _("Kinds (none = all you may use)") }}</legend>
+          {% for k in agent_kinds %}<label class="chk"><input type="checkbox" name="scope_kinds" value="{{ k }}">{{ k }}</label>{% endfor %}
+        </fieldset>
+        {% endif %}
+        <button type="submit" class="btn-primary">{{ _("Create agent") }}</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---- Sign-in method (task 06b18320, owner 2026-12-08; mockup /anmeldung/):
+         how the login page greets this account. Passkey first is the default
+         once a passkey exists; "Passkey only" is red and warns with one key. ---- #}
+  {% if "signin_method" in visible %}
+  {% set current = signin_stored or ("passkey_first" if passkey_n else "passkey_or_token") %}
+  <section id="signin-method" class="card set-section">
+    <h2>{{ _("Sign-in method") }}</h2>
+    <p class="muted">{{ _("How the login page greets your account. Agents and apps are not affected.") }}</p>
+    <form method="post" action="/settings/sign-in-method" class="signin-method">
+      {{ csrf_field(csrf_token) }}
+      <fieldset class="signin-opts">
+        <legend class="sr-only">{{ _("Sign-in method") }}</legend>
+        <label class="signin-opt"><input type="radio" name="method" value="passkey_first"{% if current == "passkey_first" %} checked{% endif %}>
+          <b>{{ _("Passkey first (recommended)") }}</b>
+          <span>{{ _("The login page shows the passkey button. Signing in with a token is folded away and still works.") }}{% if not passkey_n %} {{ _("Takes effect once you have a passkey.") }}{% endif %}</span></label>
+        <label class="signin-opt"><input type="radio" name="method" value="passkey_or_token"{% if current == "passkey_or_token" %} checked{% endif %}>
+          <b>{{ _("Passkey or token") }}</b>
+          <span>{{ _("Both are shown, as before.") }}</span></label>
+        <label class="signin-opt is-danger"><input type="radio" name="method" value="passkey_only"{% if current == "passkey_only" %} checked{% endif %}{% if not passkey_n %} disabled{% endif %}>
+          <b>{{ _("Passkey only") }}</b>
+          <span>{{ _("Signing in with a token is refused for your account, also emergency sign-in tokens. Keep at least two passkeys: if you lose your only one, an admin has to switch this off for you.") }}</span></label>
+      </fieldset>
+      {% if passkey_n == 1 %}
+      <div class="signin-warn">
+        <p><b>{{ _("You have one passkey.") }}</b> {{ _("Register a second one (another device) before you switch to “Passkey only”.") }}</p>
+        <label class="chk"><input type="checkbox" name="confirm" value="yes"> {{ _("I understand: if I lose this passkey, only an admin can let me in again.") }}</label>
+      </div>
+      {% endif %}
+      <button type="submit">{{ _("Save") }}</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {# ---- Passkeys (1:1 from passkeys.html) ---- #}
+  {% if "passkeys" in visible %}
+  <section id="passkeys" class="card set-section">
+    <h2>{{ _("Passkeys") }}</h2>
+    <p class="muted">{{ _("Your sign-in credentials. At least one must remain; up to 3.") }}</p>
+
+    <div class="passkey-add">
+      {% if can_add %}
+      <button id="passkey-add-btn" type="button" class="btn-primary">{{ _("Register a new passkey") }}</button>
+      <p id="passkey-error" class="error" role="alert"></p>
+      {% else %}
+      <p class="muted">{{ _("Maximum of 3 passkeys reached.") }}</p>
+      {% endif %}
+    </div>
+
+    <div class="set-tbl">
+    <table class="entities">
+      <thead><tr><th>{{ _("Credential") }}</th><th>{{ _("Device") }}</th><th>{{ _("Created") }}</th><th>{{ _("Last used") }}</th><th></th></tr></thead>
+      <tbody>
+      {% for p in passkeys %}
+      <tr>
+        <td><code>{{ p.credential_id[:16] }}…</code></td>
+        <td>{{ p.device_name or "—" }}</td>
+        <td class="nowrap">{{ p.created_at | dt }}</td>
+        <td class="nowrap">{{ p.last_used_at | dt("never") }}</td>
+        <td>
+          {% if can_delete %}
+          <form method="post" action="/passkeys/{{ p.credential_id }}/delete"
+                class="confirm-form" data-confirm="{{ _("Remove this passkey?") }}">
+            {{ csrf_field(csrf_token) }}
+            <button type="submit">{{ _("Remove") }}</button>
+          </form>
+          {% else %}<span class="muted">{{ _("last one") }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not passkeys %}<tr><td colspan="5" class="muted">{{ _("No passkeys yet.") }}</td></tr>{% endif %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---- Sessions (1:1 from sessions.html) ---- #}
+  {% if "sessions" in visible %}
+  <section id="sessions" class="card set-section">
+    <h2>{{ _("Sessions") }}</h2>
+    <p class="muted">{% trans trimmed %}Devices that are signed in to this website. Sign out any of them
+       except the current one (use “Sign out” in the menu for this device).{% endtrans %}</p>
+
+    <div class="set-tbl">
+    <table class="entities">
+      <thead><tr><th>{{ _("Session") }}</th><th>IP</th><th>{{ _("User-Agent") }}</th><th>{{ _("Created") }}</th>
+                 <th>{{ _("Last active") }}</th><th></th></tr></thead>
+      <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td><code>{{ s.id[-12:] }}</code></td>
+        <td>{{ s.created_ip or "—" }}</td>
+        <td class="ua">{{ (s.user_agent or "—")[:60] }}</td>
+        <td class="nowrap">{{ s.created_at | dt }}</td>
+        <td class="nowrap">{{ s.last_active | dt }}</td>
+        <td>
+          {% if current_id and s.id == (current_id | string) %}
+          <span class="badge-current">{{ _("this session") }}</span>
+          {% else %}
+          <form method="post" action="/sessions/{{ s.id }}/revoke">
+            {{ csrf_field(csrf_token) }}
+            <button type="submit">{{ _("Revoke") }}</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not sessions %}<tr><td colspan="6" class="muted">{{ _("No active sessions.") }}</td></tr>{% endif %}
+      </tbody>
+    </table>
+    </div>
+
+    <form method="post" action="/logout" class="signout-device">
+      {{ csrf_field(csrf_token) }}
+      <button type="submit">{{ _("Sign out on this device") }}</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {# ---- Tokens (1:1 from tokens.html; inner headings h2→h3 under the
+         section heading) ---- #}
+  {# Tokens (decision 06b17bf7): sign-in tokens stay under Sign-in & security,
+     tokens without an agent are the script keys under Agents & apps. #}
+  {% macro token_table(tokens, back, empty) %}
+    <div class="set-tbl">
+    <table class="entities">
+      <thead><tr><th>{{ _("Label") }}</th><th>{{ _("Scope") }}</th><th>{{ _("Created") }}</th><th>{{ _("Last used") }}</th>
+                 <th>{{ _("Expires") }}</th><th></th></tr></thead>
+      <tbody>
+      {% for t in tokens %}
+      <tr>
+        <td>{{ t.label or "default" }}
+          {% if t.sign_in %}<span class="tag">{{ _("sign-in") }}</span>{% endif %}
+          {% if t.env_bound %}<span class="tag mono">OCELLIO_ADMIN_TOKEN</span>{% endif %}</td>
+        <td>{{ scope_str(t) }}</td>
+        <td class="nowrap">{{ t.created_at | dt }}</td>
+        <td class="nowrap">{{ t.last_used_at | dt(_("never")) }}</td>
+        <td class="nowrap">{{ t.expires_at | dt }}</td>
+        <td>
+          {% if not t.revoke_block %}
+          <form method="post" action="/tokens/{{ t.id }}/revoke">
+            {{ csrf_field(csrf_token) }}<input type="hidden" name="back" value="{{ back }}"><button type="submit">{{ _("Revoke") }}</button>
+          </form>
+          {% elif t.revoke_block == "env" %}<span class="muted">{{ _("rotate on the server") }}</span>
+          {% elif t.revoke_block == "last_sign_in" %}<span class="muted">{{ _("last sign-in") }}</span>
+          {% elif t.revoke_block == "longest_sign_in" %}<span class="muted">{{ _("longest sign-in") }}</span>
+          {% else %}<span class="muted">{{ _("last one") }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not tokens %}<tr><td colspan="6" class="muted">{{ empty }}</td></tr>{% endif %}
+      </tbody>
+    </table>
+    </div>
+  {% endmacro %}
+
+  {% if "tokens" in visible %}
+  <section id="tokens" class="card set-section">
+    <h2>{{ _("Sign-in tokens") }}</h2>
+    {# a50: fixed notice against lock-out (incident 06ad05fd, 2026-10-14) — the same
+       guard lives server-side in identity._revoke_block. #}
+    <p class="muted" id="token-sign-in-note">{% trans trimmed %}You sign in with your passkey. A token
+       marked <span class="tag">sign-in</span> can also start a sign-in (token, then passkey) —
+       write or admin, no context or kind limit. ocellio never lets you revoke your last one,
+       nor the one that outlives all others.{% endtrans %}
+       {% if env_rotation_note %}{% trans trimmed %}The admin token <code>OCELLIO_ADMIN_TOKEN</code> is the
+       emergency key: it opens the admin endpoints, never MCP or the API, and starts one sign-in
+       after each rotation. Rotate it in your deployment: set the new hash and redeploy.{% endtrans %}{% endif %}</p>
+    {{ token_table(active | selectattr("sign_in") | list, "sign-in", _("No active sign-in tokens.")) }}
+    {# Decision 06b17bf7: emergency sign-in tokens are created where they are
+       listed. Always write, no context or kind limit — the scope that can
+       start a sign-in (Scope.opens_web_session). #}
+    {# Task 06b18320: with "Passkey only" a sign-in token cannot start a web
+       sign-in, so creating an emergency one would mislead. #}
+    {% if signin_stored == "passkey_only" %}
+    <p class="muted">{{ _("“Passkey only” is on: emergency sign-in tokens do not start a sign-in. An admin can switch it off for you.") }}</p>
+    {% else %}
+    <details class="set-fold" id="sign-in-token-create">
+      <summary>{{ _("Create an emergency sign-in token") }} <span class="muted">{{ _("— only if you might lose all passkeys") }}</span></summary>
+      <form method="post" action="/tokens/create" class="set-form">
+        {{ csrf_field(csrf_token) }}<input type="hidden" name="back" value="sign-in">
+        <input type="hidden" name="permission" value="write">
+        <label>{{ _("Label") }} <input name="label" type="text" maxlength="100" value="emergency"></label>
+        <label>{{ _("Expires in days (blank = never)") }}
+          <input name="expires_in_days" type="number" min="1" max="365"></label>
+        <button type="submit">{{ _("Create sign-in token") }}</button>
+      </form>
+    </details>
+    {% endif %}
+  </section>
+  {% endif %}
+
+
+  {# ---- OAuth clients (1:1 from oauth_clients.html) ---- #}
+  {% if "clients" in visible %}
+  <section id="clients" class="card set-section">
+    <h2>{{ _("Approved apps") }}</h2>
+    <p class="muted">{% trans trimmed %}Apps you approved in the browser (for example claude.ai) that can
+       access your graph via the MCP endpoint. Revoking ends their access and refresh
+       tokens for your account at once.{% endtrans %}</p>
+
+    <div class="set-tbl">
+    <table class="entities">
+      <thead><tr><th>{{ _("Client") }}</th><th>{{ _("Authorised") }}</th><th>{{ _("Last access") }}</th><th>{{ _("Tokens") }}</th><th></th></tr></thead>
+      <tbody>
+      {% for c in clients %}
+      <tr>
+        <td>{{ c.client_name }}{% if c.as_agent %} <span class="muted">· {{ _("as agent %(name)s", name=c.principal_name) }}</span>{% endif %}{% if c.skill_writes %} <span class="muted">· {{ _("may change skills") }}</span>{% endif %}<br><span class="muted mono">{{ c.redirect_uris[0] if c.redirect_uris else "" }}</span></td>
+        <td>{{ c.granted_at | dt }}</td>
+        <td>{{ c.last_used | dt(_("never")) }}</td>
+        <td>{{ c.active_tokens }}</td>
+        <td>
+          <form method="post" action="/oauth/clients/{{ c.client_uuid }}/revoke"
+                class="confirm-form" data-confirm="{{ _("Revoke all access for this client?") }}">
+            {{ csrf_field(csrf_token) }}<input type="hidden" name="principal_id" value="{{ c.principal_id }}"><button type="submit">{{ _("Revoke") }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not clients %}<tr><td colspan="5" class="muted">{{ _("No authorised OAuth clients. Connect one (e.g. claude.ai) via the MCP endpoint.") }}</td></tr>{% endif %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if "loose_tokens" in visible %}
+  {# Script keys (decision 06b17bf7): tokens without an agent, folded under
+     Agents & apps instead of a page of their own ("Advanced" before). Open
+     as soon as there is a key, so an existing one is never hidden. #}
+  {% set script_keys = active | rejectattr("sign_in") | list %}
+  <details id="script-keys" class="card set-section set-fold"{% if script_keys %} open{% endif %}>
+    <summary><h2>{{ _("Script keys") }}</h2> <span class="muted">{{ _("— keys without an agent, for scripts and tools") }}</span></summary>
+    <p class="muted">{% trans trimmed %}Personal tokens (<code>pt_…</code>) for scripts and tools that talk to
+       the MCP endpoint directly. Usually an agent is the better choice: it shows up under its
+       own name. Only the hash is stored; the plaintext is shown once when you create it.{% endtrans %}</p>
+    {{ token_table(script_keys, "agents", _("No tokens without an agent.")) }}
+
+    {% if inactive %}
+    <h3>{{ _("Inactive") }}</h3>
+    <div class="set-tbl">
+    <table class="entities">
+      <thead><tr><th>{{ _("Label") }}</th><th>{{ _("Status") }}</th><th>{{ _("Scope") }}</th><th>{{ _("Created") }}</th></tr></thead>
+      <tbody>
+      {% for t in inactive %}
+      <tr>
+        <td>{{ t.label or "default" }}</td>
+        <td>{{ _("revoked") if t.revoked_at else _("expired") }}</td>
+        <td>{{ scope_str(t) }}</td>
+        <td class="nowrap">{{ t.created_at | dt }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+
+    <div class="token-create" id="token-create">
+      <h3>{{ _("Create a script key") }}</h3>
+      <form method="post" action="/tokens/create">
+        {{ csrf_field(csrf_token) }}<input type="hidden" name="back" value="agents">
+        <label>{{ _("Label") }} <input name="label" type="text" maxlength="100" value="default"></label>
+        <label>{{ _("Permission") }}
+          <select name="permission">
+            {% for p in permissions %}<option value="{{ p }}"{{ ' selected' if p == 'write' else '' }}>{{ p }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>{{ _("Expires in days (blank = never)") }}
+          <input name="expires_in_days" type="number" min="1" max="365"></label>
+        {% if contexts %}
+        <fieldset><legend>{{ _("Contexts (none = all)") }}</legend>
+          {% for c in contexts %}<label class="chk"><input type="checkbox" name="scope_contexts" value="{{ c }}">{{ c }}</label>{% endfor %}
+        </fieldset>
+        {% endif %}
+        {% if kinds %}
+        <fieldset><legend>{{ _("Kinds (none = all)") }}</legend>
+          {% for k in kinds %}<label class="chk"><input type="checkbox" name="scope_kinds" value="{{ k }}">{{ k }}</label>{% endfor %}
+        </fieldset>
+        {% endif %}
+        <button type="submit">{{ _("Create script key") }}</button>
+      </form>
+    </div>
+  </details>
+  {% endif %}
+
+  {# passkeys.js: register button (#passkey-add-btn) + confirm guard for the
+     .confirm-form delete forms (passkeys + clients). Once is enough. #}
+  <script src="/assets/{{ asset_v }}/passkeys.js"></script>
+{% endblock %}

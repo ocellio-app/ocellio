@@ -1,0 +1,54 @@
+{# _explorer.html — edge explorer of the project page (spec 2026-09-29 §5.4,
+   edge_data.edge_explorer + project_page.detail_view). Segment pills are
+   links (?kanten=, no-JS), each row a <details>: expanded it shows event,
+   source, validity, rationale and the jumps to both ends, into the
+   graph and into the state at the time of the edge. Direction as stored;
+   the cross badge sits below the end in the other project. Revoked ones gray.
+   The relation is a pill in relation color (for cross in the color of the
+   other project) instead of line + mono label (legibility a43).
+   Styles in explorer.css, no inline styles (CSP). #}
+{% macro kx_end(n, e, side) %}
+<span class="kx-end kx-{{ side }}"><span class="kb k-{{ n.kind_slug }}" aria-hidden="true">{{ n.initial }}</span><span class="kx-title" title="{{ n.title }}{% if n.tombstone %} — {% if n.merged_into_title %}{{ _("merged into “%(t)s”", t=n.merged_into_title) }}{% else %}{{ _("merged") }}{% endif %}{% endif %}">{% if side == "src" and e.is_new %}<span class="new-dot" title="{{ _("new since your last visit") }}"></span>{% endif %}<span class="sr-only">{{ n.kind }}: </span>{{ n.title }}{% if n.tombstone %} <span class="kx-tomb">({{ _("merged") }})</span>{% endif %}</span>{% if e.cross_side == side %}<span class="xbadge pjb-{{ e.cross_project.pj_idx }}" title="{{ _("other project: %(t)s", t=e.cross_project.title) }}">⇄ {{ e.cross_project.title }}</span>{% endif %}</span>
+{% endmacro %}
+{% macro kx_open(n) %}{% if n.href %}<a class="kx-act kx-open" href="{{ n.href }}" title="{{ _("Open %(t)s", t=n.title) }}"><span class="kx-act-t">{{ n.title }}</span>&nbsp;{{ _("open →") }}</a>{% endif %}{% endmacro %}
+{% macro explorer(x) %}
+<section class="kx" id="kanten" aria-labelledby="kx-h">
+  <div class="kx-top">
+    <p class="pv-label" id="kx-h">{{ _("Edge explorer") }}</p>
+    <nav class="kx-pills" aria-label="{{ _("Filter edges") }}">
+      {% for p in x.pills %}<a class="kx-pill{% if p.is_active %} is-active{% endif %}" href="{{ p.href }}"{% if p.is_active %} aria-current="true"{% endif %}>{{ p.label }}</a>{% endfor %}
+    </nav>
+  </div>
+  {% if x.caption %}<p class="kx-caption">{{ x.caption.lead }}{% if x.caption.fresh %} · <span class="kx-cap-new"><span class="new-dot" aria-hidden="true"></span>{{ x.caption.fresh }}</span>{% endif %}</p>{% endif %}
+  <div class="pv-card kx-card" id="kanten-alle">
+    {% if x.rows %}
+    <div class="kx-cols kx-headrow" aria-hidden="true"><span>{{ _("From") }}</span><span>{{ _("Relation") }}</span><span>{{ _("To") }}</span><span>{{ _("By whom · When") }}</span></div>
+    {% for e in x.rows %}
+    <details class="kx-row{% if e.is_invalid %} is-invalid{% endif %}{% if e.cross_project %} is-cross pjb-{{ e.cross_project.pj_idx }}{% endif %}">
+      <summary class="kx-cols kx-sum">
+        {{ kx_end(e.src, e, "src") }}
+        <span class="kx-rel"><span class="rel-label" title="{{ e.label }}">{{ e.label }}</span>{% if e.is_invalid %}<span class="kx-gone">({{ _("removed") if e.end_event and e.end_event.type == "node_merged" else _("revoked") }})</span>{% endif %}</span>
+        {{ kx_end(e.dst, e, "dst") }}
+        <span class="kx-who"><span title="{{ e.actor_label }}">{{ e.actor_label }}</span><time datetime="{{ e.when_iso }}" title="{{ e.when_label }}">{{ e.when_rel }}</time></span>
+      </summary>
+      <div class="kx-panel">
+        <p><b>{{ _("Event") }}</b>{% if e.event_type %}{{ e.event_type }} · seq {{ e.seq }}{% else %}{{ _("not recorded") }}{% endif %}{% if e.end_event %} → {{ e.end_event.type }} · seq {{ e.end_event.seq }}{% endif %}</p>
+        <p><b>{{ _("Source") }}</b>{{ e.source_detail }}</p>
+        <p><b>{{ _("Valid") }}</b>{{ e.valid_label }}</p>
+        <p><b>{{ _("Reason") }}</b>{{ e.reason }}</p>
+        <p class="kx-acts">{{ kx_open(e.src) }}{{ kx_open(e.dst) }}{% if e.graph_href %}<a class="kx-act" href="{{ e.graph_href }}">{{ _("Both in the graph ↗") }}</a>{% endif %}{% if e.as_of_href %}<a class="kx-act" href="{{ e.as_of_href }}">{{ _("State at this point ↗") }}</a>{% endif %}</p>
+      </div>
+    </details>
+    {% endfor %}
+    {# First 15 rows on desktop, ten on the phone; the link per width names
+       its remainder (explorer.css hides the respective other one). #}
+    {% for cls, rest in (("kx-desk-more", x.more_desk), ("kx-mobile-more", x.more_phone)) %}{% if rest %}<p class="kx-foot {{ cls }}"><a href="#kanten-alle">{{ ngettext("show %(num)s more edge", "show %(num)s more edges", rest) }}</a></p>{% endif %}{% endfor %}
+    <p class="kx-foot">{% if x.shown < x.total %}{{ _("%(shown)s of %(total)s edges", shown=x.shown, total=x.total) }}{% if x.more_href %} · <a href="{{ x.more_href }}">{{ x.more_label }}</a>{% endif %}{% else %}{{ ngettext("%(num)s edge", "%(num)s edges", x.total) }}{% endif %}</p>
+    {% elif x.mode == "alle" %}
+    <p class="kx-empty">{{ _("No edges in this project.") }}</p>
+    {% else %}
+    <p class="kx-empty">{% trans l=x.active_label %}No edges for “{{ l }}”.{% endtrans %} <a href="{{ x.reset_href }}">{{ _("Show all edges") }}</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endmacro %}
