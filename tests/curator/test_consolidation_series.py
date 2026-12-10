@@ -45,7 +45,7 @@ def test_token_family_without_series_tokens_is_not_a_series_pair():
     # No date/version tokens on either side — this junk class dies via the raised
     # 0.80 title threshold instead (see test_title_threshold_kills_low_sim_junk_pair).
     assert is_series_pair(
-        "secret: GitHub Token@crtx2", "secret: plexus Token@crtx2") is False
+        "secret: GitHub Token@laptop-agent", "secret: Wiki Token@laptop-agent") is False
 
 
 def test_same_version_copy_is_not_a_series_pair():
@@ -89,8 +89,8 @@ async def test_scan_allows_same_version_copy_pair(pool):
 # though is_series_pair does NOT fire for them (no date/version tokens).
 # --------------------------------------------------------------------------- #
 async def test_title_threshold_kills_low_sim_junk_pair_without_series_tokens(pool):
-    a = await _n(pool, "secret: GitHub Token@crtx2")
-    b = await _n(pool, "secret: plexus Token@crtx2")
+    a = await _n(pool, "secret: GitHub Token@laptop-agent")
+    b = await _n(pool, "secret: Wiki Token@laptop-agent")
     assert is_series_pair(a["title"], b["title"]) is False  # confirms it's the threshold, not the guard
 
     async with pool.acquire() as conn:

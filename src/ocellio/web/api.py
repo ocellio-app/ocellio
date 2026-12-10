@@ -183,7 +183,7 @@ async def _pulse_context(conn: asyncpg.Connection, user_id: str,
 
 @router.get("/api/graph")
 async def api_graph(request: Request, pool: Annotated[asyncpg.Pool, Depends(get_pool)]):
-    """v1 /api/graph contract (plexus src/routes/graph_payload.ts), mapped to
+    """v1 /api/graph contract (v1 src/routes/graph_payload.ts), mapped to
     ocellio's schema: SurrealDB entities → nodes (status='active'), edges with
     from/to/relation → edges src_id/dst_id/label (valid_to IS NULL). Payload
     shape — nodes{id,title,kind,context,edge_count,is_orphan},

@@ -1,8 +1,8 @@
 """Connection grouping + breadcrumb resolution for the entity page (UX wave A,
 reworked for Puls v3 §5.5).
 
-First sanctioned post-parity divergence from the v1 1:1 port (plexus ADR
-vq4g5mb5qxsgu4gxgo0x): provenance relations get their own trail card,
+First sanctioned post-parity divergence from the v1 1:1 port (v1 design
+decision): provenance relations get their own trail card,
 incoming mentions collapse into backlinks, and the part_of ancestry feeds
 the breadcrumb. Since Puls v3 (a44) the groups carry the RAW stored relation
 label — no invented inverse phrases (Spec §4.3): out- and in-edges of one

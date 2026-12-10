@@ -1,6 +1,6 @@
 """Output-format negotiation for the public ``/share/<token>`` route.
 
-Ported 1:1 from plexus v1 (``src/ui/pages/shared_entity_formats.ts``), rebranded.
+Ported 1:1 from v1 (``src/ui/pages/shared_entity_formats.ts``), rebranded.
 The share link renders an entity in one of three formats, chosen via query params:
 
     (default)                   -> HTML  (human in a browser)

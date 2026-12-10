@@ -1,6 +1,6 @@
 """
 Integration tests for the v1-parity token-login + first-passkey enrollment
-onboarding flow (port of plexus v1 src/routes/auth.ts).
+onboarding flow (port of v1 src/routes/auth.ts).
 
 Flow under test (v1 is the binding spec, rebranded):
   1. Admin creates a user + invitation token via the existing POST /users flow.

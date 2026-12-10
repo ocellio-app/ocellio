@@ -1,6 +1,6 @@
 """UX wave A — grouped connections, provenance, breadcrumb, keyboard affordances.
 
-First sanctioned post-parity UI divergence (plexus ADR vq4g5mb5qxsgu4gxgo0x):
+First sanctioned post-parity UI divergence (v1 design decision):
 the entity page groups edges by relation, surfaces provenance relations in
 their own section, collapses incoming mentions into backlinks, resolves the
 part_of chain into the breadcrumb, and carries data attributes for the cmd-k

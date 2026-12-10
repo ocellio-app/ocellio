@@ -1,4 +1,4 @@
-"""v1-parity admin ops endpoints (rebrand of plexus src/routes/admin.ts):
+"""v1-parity admin ops endpoints (rebrand of v1 src/routes/admin.ts):
 
   GET  /admin/backup       — full JSON export of the graph + registry + users;
                              ?include_audit=1 adds the event/auth audit logs

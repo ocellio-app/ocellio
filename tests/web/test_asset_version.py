@@ -18,8 +18,8 @@ from pathlib import Path
 _STATIC = Path(__file__).resolve().parents[2] / "src" / "ocellio" / "web" / "static"
 
 # Nach jedem bewussten Asset-Release aktualisieren (siehe Docstring).
-PINNED_ASSET_V = "r87-neutral"
-PINNED_STATIC_SHA256 = "fb68fbba4d1c74b0df377fc3274d5e2cea2237b0b81401c8863ecaa03b34d7f9"
+PINNED_ASSET_V = "r88-v1-notes"
+PINNED_STATIC_SHA256 = "7bce2d34fb2ec962ff7948e460294f8831da223a152a33740d5a2aaa94b9d19f"
 
 
 def _static_fingerprint() -> str:

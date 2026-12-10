@@ -1,6 +1,6 @@
 """Token-login + first-passkey enrollment onboarding (v1 parity, S4 follow-up).
 
-Port of plexus v1 src/routes/auth.ts (binding spec), rebranded:
+Port of v1 src/routes/auth.ts (binding spec), rebranded:
 
   POST /login                       Token form login.  Rate-limited (5/10 min
                                     per IP, SHARED budget with passkey login
@@ -170,7 +170,7 @@ async def token_login(request: Request,
     if not token:
         return _login_error(request, _("Please enter a token."), 400, nxt)
 
-    # Admin env-token path (v1: PLEXUS_ADMIN_TOKEN in the same form). While
+    # Admin env-token path (v1 had the same form). While
     # bootstrap is open it routes to /bootstrap. Once the admin has a passkey
     # the env token is the emergency key (task 06ad32b8-f988, owner 2026-11-27
     # "emergency key only"): the admin signs in with the passkey button, and the

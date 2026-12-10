@@ -81,7 +81,7 @@ def render_markdown(text: str | None) -> str:
 
 def strip_markdown(md: str) -> str:
     """Strip markdown syntax markers for plain-text excerpts (project cards,
-    tooltips). 1:1 port of v1 stripMarkdown (plexus src/ui/layout.ts): removes
+    tooltips). 1:1 port of v1 stripMarkdown (v1 src/ui/layout.ts): removes
     headings, bold, italic, code, links, lists, blockquotes, tables, code
     blocks — leaving clean text that reads well in a single line."""
     text = re.sub(r"```[\s\S]*?```", " ", md)               # fenced code blocks

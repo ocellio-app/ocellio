@@ -1,7 +1,7 @@
 """UX waves C+D — as_of time travel, entity history, preview API, peek partial.
 
-Third/fourth slice of the post-parity UX divergence (plexus ADR
-vq4g5mb5qxsgu4gxgo0x): edge reads accept ?as_of= (shared temporal clause,
+Third/fourth slice of the post-parity UX divergence (v1 design
+decision): edge reads accept ?as_of= (shared temporal clause,
 built for reuse by MCP get_related as_of), the entity page grows a history
 card fed from the event log, /api/entities/{id}/preview powers hover cards,
 and ?partial=1 renders the entity innards for the peek slide-over.

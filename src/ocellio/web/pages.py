@@ -44,7 +44,7 @@ from ocellio.web.templates import render
 
 router = APIRouter(tags=["web"])
 
-# ---- dashboard helpers — 1:1 ports of v1 (plexus src/ui/layout.ts + home.ts
+# ---- dashboard helpers — 1:1 ports of v1 (src/ui/layout.ts + home.ts
 # + src/db/repositories/activity_log.ts) -------------------------------------
 
 def _format_date(value: datetime | None) -> str:
@@ -357,7 +357,7 @@ async def entity_detail(request: Request, node_id: str,
 
 @router.get("/graph")
 async def graph_page(request: Request, pool: Annotated[asyncpg.Pool, Depends(get_pool)]):
-    """v1 parity: plexus src/ui/pages/graph.ts (renderGraphPage + GRAPH_SCRIPT).
+    """v1 parity: v1 src/ui/pages/graph.ts (renderGraphPage + GRAPH_SCRIPT).
 
     The page itself is static — D3 fetches /api/graph (web/api.py), which maps
     v1's SurrealDB entities/edges onto ocellio's Postgres nodes/edges with the

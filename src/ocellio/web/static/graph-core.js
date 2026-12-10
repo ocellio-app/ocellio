@@ -13,7 +13,7 @@
 // Cross-module calls go through the namespace (G.fn()) and are resolved at
 // call time, so only this file has to load first. Mutable state lives on
 // G.state instead of closure variables. The force layout started as the port
-// of plexus v1 GRAPH_SCRIPT (src/ui/pages/graph.ts): D3 over /api/graph,
+// of v1 GRAPH_SCRIPT (src/ui/pages/graph.ts): D3 over /api/graph,
 // external files instead of an inline <script> (strict CSP), vendored d3,
 // graph.css classes.
 // Graph v3 (Spec §5.6, a47): /api/graph?timeline=1 carries the edges that

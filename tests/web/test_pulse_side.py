@@ -55,17 +55,17 @@ def test_zero_counter_keeps_its_card_without_link():
 @pytest.mark.german_ui
 def test_counter_targets_and_sub_lines():
     news = _news(entities=12, entity_projects=3, cross_edges=3,
-                 cross_pairs=[("ocellio", "plexus"), ("ocellio", "CISO")], commits=5,
+                 cross_pairs=[("ocellio", "atlas"), ("ocellio", "CISO")], commits=5,
                  commit_top={"project_id": "p-1", "project_title": "ocellio",
                              "branch": "main"})
     c = {x["key"]: x for x in counters(news, proposals={"merge": 3, "promote": 2, "link": 2},
-                                       cross_top={"id": "p-9", "title": "plexus", "n": 2})}
+                                       cross_top={"id": "p-9", "title": "atlas", "n": 2})}
     assert (c["entities"]["n"], c["entities"]["href"]) == (12, "/entities?seit=besuch")
     assert c["entities"]["sub"] == "in 3 Projekten"
     assert c["cross"]["href"] == "/projects/p-9?kanten=cross#kanten"   # Explorer (a43)
     # Subline names target and number there (acceptance a43), without a target the pairs.
-    assert c["cross"]["sub"] == "davon 2 bei plexus"
-    assert counters(news, proposals=None)[1]["sub"] == "ocellio ⇄ plexus · ocellio ⇄ CISO"
+    assert c["cross"]["sub"] == "davon 2 bei atlas"
+    assert counters(news, proposals=None)[1]["sub"] == "ocellio ⇄ atlas · ocellio ⇄ CISO"
     assert c["commits"]["href"] == "/pulse?projekt=p-1&typ=pushed#verlauf"
     assert c["commits"]["sub"] == "ocellio · main"
     assert c["commits"]["pj_idx"] is not None

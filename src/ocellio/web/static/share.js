@@ -1,7 +1,7 @@
 // ocellio S4 — inline entity share creation (step-up passkey) + three format
 // variants. CSP-clean (external file, no inline JS; DOM built via createElement/
 // textContent so no value is ever assigned through innerHTML). Ported 1:1 from
-// plexus v1 (src/ui/pages/entity.ts share flow), rebranded. The only behavioural
+// v1 (src/ui/pages/entity.ts share flow), rebranded. The only behavioural
 // difference vs v1: ocellio's /shares/step-up/begin returns the WebAuthn options
 // at the top level (not wrapped in {options}).
 (function () {

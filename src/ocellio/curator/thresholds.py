@@ -21,7 +21,7 @@ MERGE_SIM_THRESHOLD = 0.92
 # pg_trgm title similarity at/above which a pair is a MERGE candidate (the title
 # fallback that catches near-dups lacking embeddings). Was 0.55 — that fired on
 # SERIES content, not duplicates: Weekly Reports across weeks (sim 0.76-0.88),
-# parallel items ("... Token@crtx2" families, sim 0.56-0.61), version chains
+# parallel items ("... Token@laptop-agent" families, sim 0.56-0.61), version chains
 # (v0.1->v0.2->v0.3, actually `supersedes`). Raised to 0.80 so the title fallback
 # only catches near-verbatim duplicates; series pairs additionally get a dedicated
 # structural guard (consolidation.is_series_pair) so date/version-tagged titles

@@ -1,6 +1,6 @@
 """UX wave B — provenance trail timeline + ego-graph API + graph page markup.
 
-Second slice of the post-parity UX divergence (plexus ADR vq4g5mb5qxsgu4gxgo0x):
+Second slice of the post-parity UX divergence (v1 design decision):
 the entity page renders a transitive provenance trail (supersedes chain walked
 hop by hop, plus direct derived_from/triggered_by origins and descendants) as
 its own card, and /api/graph gains ?focus=<uuid>&depth=1..3 returning the
