@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Sign in") }} — ocellio{% endblock %}
+{% block content %}
+{# v1 login box (plexus src/ui/pages/login.ts): ONE thing per mode.
+   initial — token form only ("Personal token or admin token");
+   passkey — confirm prompt with auto-trigger + Cancel;
+   enroll  — first-passkey registration + one-time token reveal. #}
+<section class="auth-card">
+  <img class="auth-mark" src="/assets/{{ asset_v }}/ocellio-mark.svg" alt="">
+  <h1>ocellio</h1>
+  <p class="muted login-hint">{{ hint or _("Sign in") }}</p>
+  {% set other_lang = "en" if ui_lang == "de" else "de" %}
+  <p class="login-lang"><a href="/lang/{{ other_lang }}?next=/login" lang="{{ other_lang }}">{{ "English" if other_lang == "en" else "Deutsch" }}</a></p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if mode == "enroll" %}
+  <div id="enroll-section">
+    <p class="muted info">{% trans trimmed %}Register a passkey before your first sign-in.
+      The passkey is bound to this device
+      (Touch&nbsp;ID, Face&nbsp;ID, Windows&nbsp;Hello, YubiKey, …).{% endtrans %}</p>
+    <button id="enroll-btn" type="button">{{ _("Register passkey now") }}</button>
+    <p id="login-error" class="error" role="alert"></p>
+  </div>
+  <div id="token-reveal" hidden>
+    <p class="muted">{{ _("Passkey registered. Your new token:") }}</p>
+    <code id="new-token" class="token-once"></code>
+    <p class="muted">{% trans trimmed %}The first token is now revoked. Save this new token now;
+      it is never shown again.{% endtrans %}</p>
+    <button id="enroll-continue" type="button">{{ _("Sign in with new token") }}</button>
+  </div>
+  {% elif mode == "passkey" %}
+  <p class="muted info">{{ _("Tap your passkey now to finish signing in.") }}</p>
+  <button id="passkey-auth" type="button">{{ _("Sign in with passkey") }}</button>
+  <p id="login-error" class="error" role="alert"></p>
+  <form method="post" action="/logout" class="cancel-login">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="btn-ghost">{{ _("Cancel") }}</button>
+  </form>
+  {% else %}
+  {# Task 06ad32b8-f988 (owner 2026-11-28: "passkey button on the login page"): passkeys
+     are discoverable, so the passkey alone signs in; login.js wires #login-btn. #}
+  <button id="login-btn" type="button">{{ _("Sign in with passkey") }}</button>
+  <p id="login-error" class="error" role="alert"></p>
+  {# Sign-in method (task 06b18320, owner 2026-12-08): the cookie the server sets
+     after a passkey sign-in shapes this page. Passkey first folds the token form
+     away; Passkey only drops it (the server refuses the token path anyway).
+     ?method=token shows the form regardless: the admin's emergency key. #}
+  {% macro token_form() %}
+  <form method="post" action="/login" class="token-login">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="token-input">{{ _("Personal token or admin token") }}</label>
+    <input id="token-input" name="token" type="password" required
+           autocomplete="off" spellcheck="false" placeholder="{{ _("pt_... or admin token") }}">
+    <button type="submit">{{ _("Continue") }}</button>
+  </form>
+  {% endmacro %}
+  {% if signin == "passkey_only" %}
+  <p class="muted login-only">{{ _("This device signs in with a passkey only. Lost your passkey? An admin can switch “Passkey only” off for your account.") }}</p>
+  <p class="login-only-key"><a href="/login?method=token">{{ _("Emergency sign-in with the admin token") }}</a></p>
+  {% elif signin == "passkey_first" %}
+  <details class="login-token-fold">
+    <summary>{{ _("Sign in with a token instead") }}</summary>
+    {{ token_form() }}
+  </details>
+  {% else %}
+  <p class="login-or muted">{{ _("or start with a token") }}</p>
+  {{ token_form() }}
+  {% endif %}
+  {% endif %}
+</section>
+<script src="/assets/{{ asset_v }}/login.js"
+        data-mode="{{ mode }}" data-next="{{ next }}"></script>
+{% endblock %}

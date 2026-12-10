@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.egg-info/
+.env
+*.env.*
+!.env.example
+.smoke-admin-token
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
+.claude/
+.superpowers/
+
+# lokale Artefakte
+.DS_Store
+.playwright-mcp/
+/*.png

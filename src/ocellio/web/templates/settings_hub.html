@@ -1,0 +1,17 @@
+{% extends "_settings_layout.html" %}
+{% block title %}{{ hub_title }} — ocellio{% endblock %}
+{% block head_title %}{{ hub_title }}{% endblock %}
+
+{% block settings_body %}
+  {# Workspace overview (decision 06b17bf7): one card per existing admin page. #}
+  <div class="set-cards">
+    {% for href, label, text, state in cards %}
+    {% set inner %}
+      <h2>{{ label }}{% if state %} <span class="tag">{{ state }}</span>{% endif %}</h2>
+      <p class="muted">{{ text }}</p>
+    {% endset %}
+    {% if href %}<a class="card set-card" href="{{ href }}">{{ inner }}</a>
+    {% else %}<div class="card set-card">{{ inner }}</div>{% endif %}
+    {% endfor %}
+  </div>
+{% endblock %}

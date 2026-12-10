@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_tile.html" import tile, orphan_tile %}
+{% from "_feedx.html" import feed_rows %}
+{% block title %}Puls — ocellio{% endblock %}
+{% block content %}
+{# Puls v3 (spec 2026-09-29 §5.1): new since you → project → history. Replaces the
+   v2.x page (inbox, project selector, chip rows, activity band, daily
+   summaries). Styles in pulse.css; no inline styles (CSP). #}
+<div class="shell pv">
+  <header class="pv-head">
+    <h1>{{ _("Pulse") }}</h1>
+    <p class="pv-since">{% if marker_label %}{% trans when=marker_label %}Since your last visit <b>{{ when }}</b>{% endtrans %}{% else %}{{ _("Last 14 days") }}{% endif %}</p>
+    <div class="pv-filters">
+      <details class="pv-dd">
+        <summary class="pv-pill{% if f_actor %} is-on{% endif %}">{{ _("Actor") }}: {{ actor_label or _("All") }} <span aria-hidden="true">▾</span></summary>
+        <div class="pv-dd-panel">
+          <a class="pv-dd-item{% if not f_actor %} is-active{% endif %}" href="{{ href(akteur='') }}#verlauf">{{ _("All") }}</a>
+          {% for a in facets.actors %}<a class="pv-dd-item{% if f_actor == a.value %} is-active{% endif %}" href="{{ href(akteur=a.value) }}#verlauf">{{ a.label }}</a>{% endfor %}
+        </div>
+      </details>
+      <details class="pv-dd">
+        <summary class="pv-pill{% if f_type %} is-on{% endif %}">{{ _("Type") }}: {{ type_label or _("All") }} <span aria-hidden="true">▾</span></summary>
+        <div class="pv-dd-panel">
+          <a class="pv-dd-item{% if not f_type %} is-active{% endif %}" href="{{ href(typ='') }}#verlauf">{{ _("All") }}</a>
+          {% for key, label in type_chips %}<a class="pv-dd-item{% if f_type == key %} is-active{% endif %}" href="{{ href(typ=key) }}#verlauf">{{ label }}</a>{% endfor %}
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <section class="pv-counters" aria-label="{{ _("New since your last visit") }}">
+    {% for c in counters %}
+    {% set cls = "ctr ctr-" ~ c.tone ~ ((" pjb-" ~ c.pj_idx) if c.pj_idx is not none else "") ~ (" is-zero" if c.is_zero else "") %}
+    {% if c.href %}<a class="{{ cls }}" href="{{ c.href }}">{% else %}<div class="{{ cls }}">{% endif %}
+      <span class="ctr-n">{{ c.n_text }}</span>
+      <span class="ctr-label">{{ c.label }}</span>
+      <span class="ctr-sub" title="{{ c.sub }}">{{ c.sub }}</span>
+    {% if c.href %}</a>{% else %}</div>{% endif %}
+    {% endfor %}
+  </section>
+
+  {% if tiles.tiles or tiles.orphan %}
+  <p class="pv-label">{{ _("Projects · by activity") }}</p>
+  <nav class="pv-tiles" aria-label="{{ _("Projects by activity") }}">
+    {% for t in tiles.tiles %}{{ tile(t, href) }}{% endfor %}
+    {% if tiles.orphan %}{{ orphan_tile(tiles.orphan, href) }}{% endif %}
+    {% if tiles.quiet_n %}<a class="tile-quiet" href="/projects">{{ _("+%(n)s more", n=tiles.quiet_n) }} <span>{{ _("→ Projects") }}</span></a>{% endif %}
+  </nav>
+  {% endif %}
+
+  <div class="pv-cols">
+    <section class="pv-main" id="verlauf" aria-label="{{ _("History") }}">
+      <p class="pv-label">{% if sel %}<span class="pj-pt{% if sel.pj_idx is not none %} pjb-{{ sel.pj_idx }}{% endif %}" aria-hidden="true"></span>{{ sel.title }} · {{ _("History") }}{% if sel.id != "ohne" %}<a class="pv-label-link" href="/projects/{{ sel.id }}">{{ _("Project page →") }}</a>{% endif %}{% else %}{{ _("History") }}{% endif %}</p>
+      <div class="pv-card pv-feed">
+        {% if not any_activity %}
+        <p class="pv-empty">{% trans trimmed %}No activity yet. Connect an agent under
+          <a href="/settings/agents">Agents</a>; everything it does in the graph shows up here.{% endtrans %}</p>
+        {% elif feed.sections %}
+        {{ feed_rows(feed, href) }}
+        {% elif feed.hidden_n %}
+        <p class="pv-empty">{{ _("Nothing new in this history since your last visit.") }}</p>
+        {% elif f_type or f_actor %}
+        <p class="pv-empty">{% if f_type and f_actor %}{% trans t=type_label, a=actor_label %}No events for type “{{ t }}” and actor “{{ a }}” in this history.{% endtrans %}{% elif f_type %}{% trans t=type_label %}No events for type “{{ t }}” in this history.{% endtrans %}{% else %}{% trans a=actor_label %}No events for actor “{{ a }}” in this history.{% endtrans %}{% endif %} <a href="{{ href(typ='', akteur='') }}#verlauf">{{ _("Reset filters") }}</a></p>
+        {% else %}
+        <p class="pv-empty">{{ _("No activity in the last 14 days.") }}</p>
+        {% endif %}
+        {% if feed.hidden_n %}<p class="fx-older">{{ _("Older days hidden.") }} <a href="{{ href(alle=True) }}#verlauf">{{ _("Load the last 14 days") }}</a></p>{% endif %}
+      </div>
+    </section>
+
+    <aside class="pv-side" aria-label="{{ _("Overview") }}">
+      {% if decisions is not none %}
+      <section>
+        <p class="pv-label">{{ _("Review") }} · {{ decisions.total }}</p>
+        <div class="pv-decide">
+          {% for d in decisions.top %}
+          <div class="dec-row"><span class="dec-txt" title="{{ d.short }}">{{ d.short }}</span><span class="dec-bar" aria-hidden="true"><span class="dec-fill {{ d.conf_class }}"></span></span></div>
+          {% endfor %}
+          {% if decisions.total %}<a class="pv-cta" href="/proposals">{{ _("Open review →") }}</a>{% else %}<p class="pv-empty-side">{{ _("Nothing to review.") }}</p>{% endif %}
+        </div>
+      </section>
+      {% endif %}
+      {% if between %}
+      <section>
+        <p class="pv-label">{{ _("Between projects") }}</p>
+        <div class="pv-card pv-between">
+          {% for e in between %}
+          <div class="btw-row">
+            <span class="btw-glyph" aria-hidden="true"><span class="pj-pt{% if e.src.pj_idx is not none %} pjb-{{ e.src.pj_idx }}{% endif %}"></span><span class="btw-line"></span><span class="pj-pt{% if e.dst.pj_idx is not none %} pjb-{{ e.dst.pj_idx }}{% endif %}"></span></span>
+            {# The second line names both projects as text: the dots alone
+               collide in the color wheel (ADR N2, review a41). #}
+            <span class="btw-body"><span class="btw-txt" title="{{ e.src.title }} {{ e.label }} {{ e.dst.title }}"><a href="/entities/{{ e.src.id }}">{{ e.src.title }}</a> <span class="rel-label">{{ e.label }}</span> <a href="/entities/{{ e.dst.id }}">{{ e.dst.title }}</a></span><span class="btw-meta" title="{{ e.src.project_title }} ⇄ {{ e.dst.project_title }}">{{ e.src.project_title }} ⇄ {{ e.dst.project_title }} · {{ e.rel }}</span></span>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+      {# One nowrap span per key figure: wrapping only between the key figures. #}
+      <footer class="pv-stats"><span class="pv-stat">{{ ngettext("%(num)s entity", "%(num)s entities", stats.entity_count, num=int_text(stats.entity_count)) }}</span> · <span class="pv-stat">{{ ngettext("%(num)s connection", "%(num)s connections", stats.edge_count, num=int_text(stats.edge_count)) }}</span> · <span class="pv-stat">{{ ngettext("%(num)s kind", "%(num)s kinds", stats.kind_count, num=int_text(stats.kind_count)) }}</span> · <span class="pv-stat">{{ _("Curator: %(n)s open", n=int_text(curator.queue_pending)) }}</span> · <span class="pv-stat">{{ _("%(n)s actions/7 d", n=int_text(curator.actions_7d)) }}</span>{% if truncated %} · {{ _("time window shortened: event limit reached") }}{% endif %}</footer>
+    </aside>
+  </div>
+</div>
+<script src="/assets/{{ asset_v }}/feedx.js"></script>
+{% endblock %}

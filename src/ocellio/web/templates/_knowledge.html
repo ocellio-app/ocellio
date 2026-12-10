@@ -1,0 +1,113 @@
+{# _knowledge.html — building blocks of the knowledge page v3 (spec 2026-09-29 §5.2, a45).
+   Styles in knowledge.css; sizes/colours only via step classes (w-N, pjb-N,
+   k-{slug}), never via inline style (CSP). Row links carry a.wsn-hit (keys.js,
+   j/k); hits are <details> — without JS they expand with excerpt and links,
+   feedx.js loads the neighbours on first opening (data-nb-for). #}
+
+{% macro kb(slug, initial, size) %}<span class="kb wx-kb{{ size }} k-{{ slug }}" aria-hidden="true">{{ initial }}</span>{% endmacro %}
+
+{# Start view row: link to the entity (spec §5.2 A). #}
+{% macro start_row(r) %}
+<a class="wsn-hit wx-srow" href="/entities/{{ r.id }}">
+  {{ kb(r.kind_slug, r.kind_initial, 26) }}
+  <span class="wx-main">
+    <span class="wx-title" title="{{ r.title }}" dir="auto">{% if r.is_new %}<span class="wx-new">{{ _("NEW") }}</span>{% endif %}{{ r.title }}</span>
+    <span class="wx-meta" title="{{ r.meta }}">{{ r.meta }}</span>
+  </span>
+  <span class="wx-when">{{ r.rel }}</span>
+</a>
+{% endmacro %}
+
+{# Project card "New & changed": header with project colour, at most four rows. #}
+{% macro group_card(g, href) %}
+<section class="wx-group pv-card{% if g.pj_idx is not none %} pjb-{{ g.pj_idx }}{% else %} is-orphan{% endif %}" aria-label="{{ g.title }}">
+  <header class="wx-ghead">
+    <b class="wx-gtitle">{{ g.title }}</b>
+    <span class="wx-gsub">{{ g.sub }}</span>
+    {% if g.id %}<a class="wx-glink" href="/projects/{{ g.id }}">{{ _("Project →") }}</a>{% endif %}
+  </header>
+  {% for r in g.rows %}{{ start_row(r) }}{% endfor %}
+  {% if g.more_n %}<a class="wx-gmore" href="{{ href(projekt=(g.id or 'ohne')) }}" title="{{ _("All entries, latest change first") }}">{{ _("+%(n)s more", n=g.more_n) }} →</a>{% endif %}
+</section>
+{% endmacro %}
+
+{# Small row on the right (Gut vernetzt; knowledge.js builds „Zuletzt angesehen" the same way). #}
+{% macro mini_row(h, right) %}
+<a class="wsn-hit wx-mini" href="/entities/{{ h.id }}">
+  {{ kb(h.kind_slug, h.kind_initial, 22) }}
+  <span class="wx-mini-title" title="{{ h.title }}" dir="auto">{{ h.title }}</span>
+  <span class="wx-mini-right">{{ right }}</span>
+</a>
+{% endmacro %}
+
+{# Search hit (and of the filtered list): row expands. #}
+{% macro hit(h, edges_label) %}
+<details class="wx-hit{% if h.pj_idx is not none %} pjb-{{ h.pj_idx }}{% endif %}">
+  <summary class="wx-row">
+    {{ kb(h.kind_slug, h.kind_initial, 26) }}
+    <span class="wx-main">
+      <span class="wx-title" title="{{ h.title }}" dir="auto">{% if h.is_new %}<span class="new-dot" title="{{ _("new since your last visit") }}"></span>{% endif %}{{ h.title_html }}</span>
+      {# Meta: truncated on desktop, the full text in the title; the non-breaking
+         space keeps every „·" separator with the previous segment (mobile). #}
+      <span class="wx-meta" title="{{ h.kind or "—" }}{% if h.project_title %} · ● {{ h.project_title }}{% endif %} · {{ h.context }} · {{ edges_label(h.edge_n) }}">{{ h.kind or "—" }}{% if h.project_title %}&nbsp;· <span class="pj-dot" aria-hidden="true">●</span> {{ h.project_title }}{% endif %}&nbsp;· {{ h.context }}&nbsp;· {{ edges_label(h.edge_n) }}</span>
+    </span>
+    <span class="wx-side-info">
+      {% if h.rel_w is not none %}<span class="wx-rbar" title="{{ _("Relevance %(n)s %%", n=h.rel_w) }}"><span class="wx-rfill w-{{ h.rel_w }}"></span><span class="sr-only">{{ _("Relevance %(n)s %%", n=h.rel_w) }}</span></span>{% endif %}
+      <span class="wx-when">{{ h.updated_rel }} <span class="fx-chev" aria-hidden="true">▾</span></span>
+    </span>
+  </summary>
+  <div class="wx-panel">
+    {% if h.excerpt %}<p class="wx-excerpt">{{ h.excerpt }}</p>{% endif %}
+    <div class="fx-nbs" data-nb-for="{{ h.id }}"></div>
+    <p class="wx-foot">
+      <a class="wx-open" href="/entities/{{ h.id }}">{{ _("Open →") }}</a>
+      {% if h.project_id %}<a href="/projects/{{ h.project_id }}">{{ _("Edge explorer ↗") }}</a>{% endif %}
+      <a class="fx-peek" href="/entities/{{ h.id }}">{{ _("Peek ▸") }}</a>
+      <span class="wx-who">{% if h.who %}{{ h.who }} · {% endif %}v{{ h.version }}</span>
+    </p>
+  </div>
+</details>
+{% endmacro %}
+
+{# Right column of the search: facets within the hits. #}
+{% macro facet_col(fv) %}
+<aside class="wx-facets" id="wx-facets" aria-label="{{ _("Filter") }}">
+  {% if fv.projects %}
+  <section>
+    <p class="pv-label">{{ _("Project") }}</p>
+    <div class="pv-card wx-flist">
+      {% for p in fv.projects %}
+      <a class="wx-frow wx-fproj{% if p.pj_idx is not none %} pjb-{{ p.pj_idx }}{% endif %}{% if p.active %} is-active{% endif %}" href="{{ p.href }}"{% if p.active %} aria-current="true"{% endif %}>
+        <span class="pj-pt{% if p.pj_idx is none %} is-none{% endif %}" aria-hidden="true"></span>
+        <span class="wx-fname" title="{{ p.title }}">{{ p.title }}</span>
+        <span class="wx-fn">{{ p.n }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% if fv.kinds %}
+  <section>
+    <p class="pv-label">{{ _("Type") }}</p>
+    <div class="pv-card wx-flist">
+      {% for k in fv.kinds %}
+      <a class="wx-frow wx-fkind{% if k.active %} is-active{% endif %}" href="{{ k.href }}"{% if k.active %} aria-current="true"{% endif %}>
+        {{ kb(k.slug, k.initial, 18) }}
+        <span class="wx-fname">{{ k.name }}</span>
+        <span class="wx-kbar" aria-hidden="true"><span class="kdot k-{{ k.slug }} w-{{ k.w }}"></span></span>
+        <span class="wx-fn">{{ k.n }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% if fv.contexts %}
+  <section>
+    <p class="pv-label">{{ _("Context") }}</p>
+    <div class="wx-ctx">
+      {% for c in fv.contexts %}<a class="wx-cpill{% if c.active %} is-active{% endif %}" href="{{ c.href }}"{% if c.active %} aria-current="true"{% endif %}>{{ c.name }} <span class="wx-cn">{{ c.n }}</span></a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</aside>
+{% endmacro %}

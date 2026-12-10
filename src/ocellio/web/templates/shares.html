@@ -1,0 +1,95 @@
+{% extends "_settings_layout.html" %}
+{% from "_macros.html" import csrf_field, kind_badge %}
+{% block title %}{{ _("Shared links") }} — ocellio{% endblock %}
+{% block head_title %}{{ _("Shared links") }}{% endblock %}
+{% block head_lede %}{{ _("Read-only links you created for people without an account.") }}{% endblock %}
+
+{% block settings_body %}
+{% if active or consumed or inactive %}
+<p class="muted">{{ _("Secret entries cannot be shared.") }}</p>
+{% endif %}
+
+{% macro entity_cell(s) %}
+  {% if s.node_id %}{{ kind_badge(s.entity_kind) }}
+    <a href="/entities/{{ s.node_id }}">{{ s.entity_title or s.node_id }}</a>
+  {% else %}<span class="muted mono">{{ _("(unbound)") }}</span>{% endif %}
+{% endmacro %}
+
+<h2 class="sec-label">{{ _("Active") }}</h2>
+{% if active %}
+<div class="card">
+  <div class="tbl-scroll">
+  <table class="shares">
+    <thead><tr><th>{{ _("Entry") }}</th><th>{{ _("Created") }}</th><th>{{ _("Expires") }}</th><th>{{ _("Created by") }}</th><th></th></tr></thead>
+    <tbody>
+    {% for s in active %}
+    <tr>
+      <td>{{ entity_cell(s) }}</td>
+      <td>{{ s.created }}</td>
+      <td>{{ s.expires }}</td>
+      <td class="mono">{{ s.creator }}</td>
+      <td>
+        <form method="post" action="/shares/{{ s.id }}/revoke" class="inline-form">
+          {{ csrf_field(csrf_token) }}<button type="submit" class="btn-ghost">{{ _("Revoke") }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% elif consumed or inactive %}
+<div class="card">{{ _("No active shared links.") }}</div>
+{% else %}
+<div class="card">{{ _("No shared links yet. You start sharing from an entry: the “Share” button on its page (needs a passkey confirmation).") }} <a href="/entities">{{ _("To the entries →") }}</a></div>
+{% endif %}
+
+<h2 class="sec-label">{{ _("Redeemed") }}</h2>
+{% if consumed %}
+<div class="card">
+  <div class="tbl-scroll">
+  <table class="shares">
+    <thead><tr><th>{{ _("Entry") }}</th><th>{{ _("Created") }}</th><th>{{ _("Redeemed") }}</th><th>IP</th><th>{{ _("User-Agent") }}</th></tr></thead>
+    <tbody>
+    {% for s in consumed %}
+    <tr>
+      <td>{{ entity_cell(s) }}</td>
+      <td>{{ s.created }}</td>
+      <td>{{ s.consumed }}</td>
+      <td>{{ s.ip }}</td>
+      <td class="ua">{{ s.ua }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% else %}
+<div class="card">{{ _("No redeemed links yet.") }}</div>
+{% endif %}
+
+<h2 class="sec-label">{{ _("Expired / revoked") }}</h2>
+{% if inactive %}
+<div class="card">
+  <div class="tbl-scroll">
+  <table class="shares">
+    <thead><tr><th>{{ _("Entry") }}</th><th>{{ _("Created") }}</th><th>{{ _("Status") }}</th><th>{{ _("Created by") }}</th></tr></thead>
+    <tbody>
+    {% for s in inactive %}
+    <tr>
+      <td>{{ entity_cell(s) }}</td>
+      <td>{{ s.created }}</td>
+      <td>{{ s.reason }}</td>
+      <td class="mono">{{ s.creator }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% else %}
+<div class="card">{{ _("No expired or revoked links.") }}</div>
+{% endif %}
+
+{% endblock %}

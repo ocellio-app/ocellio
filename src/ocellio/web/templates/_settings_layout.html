@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{# Frame of every settings and admin page: one page head like Projects (spec
+   2026-07-21 §4: same head anatomy on every page, inside the content column),
+   then the sidebar (_settings_nav.html) next to the page body.
+   Pages fill head_title, optionally head_lede, and settings_body. #}
+{% block content %}
+<div class="shell set-layout">
+  <header class="px-head set-head">
+    <h1>{% block head_title %}{% endblock %}</h1>
+    {% if self.head_lede() | trim %}<p class="px-legend">{% block head_lede %}{% endblock %}</p>{% endif %}
+  </header>
+  {% include "_settings_nav.html" %}
+  <div class="set-main">
+    {% block settings_body %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "_settings_layout.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}{{ u.name }} — {{ _("Users") }} — ocellio{% endblock %}
+{% block head_title %}{{ u.name }}{% if u.owner_name %} ({{ u.owner_name }}){% endif %}{% endblock %}
+
+{% block settings_body %}
+<div class="user-detail">
+  <section class="card">
+    <h2>{{ "Agent" if u.principal_type == "agent" else "Person" }}</h2>
+    <dl class="detail-dl">
+      <dt>{{ _("Name") }}</dt><dd>{{ u.name }}</dd>
+      {% if u.principal_type == "agent" %}
+      <dt>{{ _("Owner") }}</dt><dd>{% if u.owner_id %}<a href="/users/{{ u.owner_id }}">{{ u.owner_name }}</a>{% else %}—{% endif %}</dd>
+      {% else %}
+      <dt>{{ _("Email") }}</dt><dd class="mono">{{ u.email }}</dd>
+      <dt>{{ _("Role") }}</dt><dd>{{ "admin" if u.is_admin else "user" }}</dd>
+      {% endif %}
+      <dt>{{ _("Status") }}</dt><dd>{{ "active" if u.is_active else "inactive" }}</dd>
+      <dt>{{ _("Rights limit") }}</dt><dd>{% if u.ceiling_permission or u.ceiling_contexts or u.ceiling_kinds %}{{ u.ceiling_permission or "—" }}{% if u.ceiling_contexts %} · ctx:{{ u.ceiling_contexts | join(",") }}{% endif %}{% if u.ceiling_kinds %} · kinds:{{ u.ceiling_kinds | join(",") }}{% endif %}{% else %}none{% endif %}</dd>
+      <dt>{{ _("Created") }}</dt><dd>{{ u.created_at | dt }}</dd>
+    </dl>
+  </section>
+
+  {# Task 06b18320: the way out for a person who lost their passkeys while
+     "Passkey only" was on. Back to the default (passkey first). #}
+  {% if u.signin_method == "passkey_only" %}
+  <section class="card" id="signin-method">
+    <h2>{{ _("Passkey only") }}</h2>
+    <p class="muted">{{ _("This account signs in with a passkey only; a token cannot start a sign-in. Switch it off if the person lost their passkeys.") }}</p>
+    <form method="post" action="/users/{{ u.id }}/signin-method-reset" class="confirm-form inline-form"
+          data-confirm="{{ _("Switch “Passkey only” off for %(name)s?", name=u.name) }}">
+      {{ csrf_field(csrf_token) }}
+      <button type="submit" class="btn-danger">{{ _("Switch “Passkey only” off") }}</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {# G6: rename. An agent has only a name; its internal address is
+     neither shown nor changed. #}
+  <section class="card">
+    <h2>{% if u.principal_type != "agent" %}{{ _("Name and email") }}{% else %}{{ _("Name") }}{% endif %}</h2>
+    <p class="muted">{{ _("Changes only the display. Events keep the account's ID; the old and new value are kept in the auth log.") }}</p>
+    <form method="post" action="/users/{{ u.id }}/rename" class="token-create">
+      {{ csrf_field(csrf_token) }}
+      <label>{{ _("Name") }} <input name="name" type="text" required maxlength="64"
+                         pattern="[a-zA-Z0-9_.\- ]+" value="{{ u.name }}"></label>
+      {% if u.principal_type != "agent" %}
+      <label>{{ _("Email") }} <input name="email" type="email" required maxlength="254" value="{{ u.email }}"></label>
+      {% endif %}
+      <button type="submit" class="btn-primary">{{ _("Save") }}</button>
+    </form>
+  </section>
+
+  {% if u.principal_type == "agent" %}
+  {# E4/G9: owner change, only to an active person; history below. #}
+  <section class="card">
+    <h2>{{ _("Owner") }}</h2>
+    <p class="muted">{{ _("The agent acts for its owner and never gets more than the owner has. If the owner is deactivated, the agent stops until it has an active owner again.") }}</p>
+    {% if owners %}
+    <form method="post" action="/users/{{ u.id }}/owner" class="token-create confirm-form"
+          data-confirm="{{ _("Move %(name)s to another owner?", name=u.name) }}">
+      {{ csrf_field(csrf_token) }}
+      <label>{{ _("New owner") }}
+        <select name="owner_id">
+          {% for o in owners %}<option value="{{ o.id }}"{{ ' selected' if o.id == u.owner_id else '' }}>{{ o.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <button type="submit">{{ _("Change owner") }}</button>
+    </form>
+    {% endif %}
+    <h3>{{ _("History") }}</h3>
+    <div class="set-tbl">
+    <table class="entities">
+      <thead><tr><th>{{ _("When") }}</th><th>{{ _("Change") }}</th><th>{{ _("By") }}</th></tr></thead>
+      <tbody>
+      {% for h in history %}
+      <tr>
+        <td>{{ h.at }}</td>
+        <td>{% if h.what == "agent_created" %}{{ _("created, owner %(name)s", name=h.new or "—") }}{% else %}{{ h.old or "—" }} → {{ h.new or "—" }}{% endif %}</td>
+        <td>{{ h.by or "—" }}</td>
+      </tr>
+      {% endfor %}
+      {% if not history %}<tr><td colspan="3" class="muted">{{ _("No recorded owner changes (created before AO3).") }}</td></tr>{% endif %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  {% else %}
+  {# ADR-AO §3.5: ceiling for humans. Whoever has a ceiling works only via MCP
+     (AO2: no web session), admins carry no ceiling. #}
+  <section class="card">
+    <h2>{{ _("Rights limit (ceiling)") }}</h2>
+    <p class="muted">{{ _("Caps every token of this person and of their agents.") }}</p>
+    <p class="warn-note">{{ _("A person with any limit can no longer sign in to the web — only MCP. Admins carry no limit; make them a user first.") }}</p>
+    {% if u.is_active and not u.is_admin %}
+    <form method="post" action="/users/{{ u.id }}/ceiling" class="token-create confirm-form"
+          data-confirm="{{ _("Save the rights limit for %(name)s?", name=u.name) }}">
+      {{ csrf_field(csrf_token) }}
+      <label>{{ _("Permission") }}
+        <select name="permission">
+          <option value=""{{ ' selected' if not u.ceiling_permission else '' }}>{{ _("no limit") }}</option>
+          {% for p in ("read", "write") %}<option value="{{ p }}"{{ ' selected' if u.ceiling_permission == p else '' }}>{{ p }}</option>{% endfor %}
+        </select>
+      </label>
+      {% if contexts %}
+      <fieldset><legend>{{ _("Contexts (none = no limit)") }}</legend>
+        {% for c in contexts %}<label class="chk"><input type="checkbox" name="scope_contexts" value="{{ c }}"{{ ' checked' if u.ceiling_contexts and c in u.ceiling_contexts else '' }}>{{ c }}</label>{% endfor %}
+      </fieldset>{% endif %}
+      {% if kinds %}
+      <fieldset><legend>{{ _("Kinds (none = no limit)") }}</legend>
+        {% for k in kinds %}<label class="chk"><input type="checkbox" name="scope_kinds" value="{{ k }}"{{ ' checked' if u.ceiling_kinds and k in u.ceiling_kinds else '' }}>{{ k }}</label>{% endfor %}
+      </fieldset>{% endif %}
+      <button type="submit">{{ _("Save limit") }}</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{{ _("Agents") }}</h2>
+    <div class="set-tbl">
+    <table class="entities">
+      <thead><tr><th>{{ _("Agent") }}</th><th>{{ _("Status") }}</th></tr></thead>
+      <tbody>
+      {% for a in agents %}
+      <tr><td><a href="/users/{{ a.id }}">{{ a.name }}</a></td>
+          <td>{{ "active" if a.is_active else "inactive" }}</td></tr>
+      {% endfor %}
+      {% if not agents %}<tr><td colspan="2" class="muted">{{ _("No agents.") }}</td></tr>{% endif %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  {% endif %}
+</div>
+<script src="/assets/{{ asset_v }}/passkeys.js"></script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "_settings_layout.html" %}
+{% block title %}{{ _("Auth log") }} — ocellio{% endblock %}
+{% block head_title %}{{ _("Sign-in log") }}{% endblock %}
+{% block head_lede %}{{ _("Sign-ins, tokens and failed attempts across the workspace.") }}{% endblock %}
+
+{% block settings_body %}
+<p class="muted">{{ _("Sign-in, session, passkey, OAuth, token, rate-limit and MCP request events (separate from the graph audit).") }}
+   {{ _("Page %(n)s of %(total)s", n=page, total=pages) }} · {{ ngettext("%(num)s event", "%(num)s events", total) }}</p>
+
+<form class="filter-bar" method="get" action="/audit/auth">
+  <select name="event_type" aria-label="{{ _("Event") }}">
+    <option value="">{{ _("all events") }}</option>
+    {% for et in event_types %}<option value="{{ et }}"{{ ' selected' if et == filter_event_type else '' }}>{{ et }}</option>{% endfor %}
+  </select>
+  <select name="outcome" aria-label="{{ _("Outcome") }}">
+    <option value="">{{ _("any outcome") }}</option>
+    <option value="success"{{ ' selected' if filter_outcome == 'success' else '' }}>{{ _("success") }}</option>
+    <option value="failure"{{ ' selected' if filter_outcome == 'failure' else '' }}>{{ _("failure") }}</option>
+  </select>
+  <button type="submit">{{ _("Filter") }}</button>
+  <a class="btn" href="/audit/auth">{{ _("Reset") }}</a>
+</form>
+
+<div class="tbl-scroll">
+<table class="entities">
+  <thead><tr><th>{{ _("Time") }}</th><th>{{ _("Event") }}</th><th>{{ _("Who") }}</th><th>IP</th><th>{{ _("Source") }}</th><th>{{ _("Outcome") }}</th><th>{{ _("Detail") }}</th></tr></thead>
+  <tbody>
+  {% for e in events %}
+  <tr>
+    <td>{{ e.created_at | dt }}</td>
+    <td><code>{{ e.event_type }}</code></td>
+    <td>{{ e.who }}</td>
+    <td>{{ e.ip }}</td>
+    <td>{{ e.source }}</td>
+    <td>{% if e.outcome == 'failure' %}<span class="error">{{ _("failure") }}</span>{% else %}<span class="muted">{{ _("success") }}</span>{% endif %}</td>
+    <td class="muted mono wrap">{% for k, v in e.detail.items() %}{{ k }}={{ v }} {% endfor %}</td>
+  </tr>
+  {% endfor %}
+  {% if not events %}<tr><td colspan="7" class="muted">{{ _("No auth events match this filter.") }}</td></tr>{% endif %}
+  </tbody>
+</table>
+</div>
+
+<nav class="contexts pager">
+  {% if offset > 0 %}<a href="/audit/auth?event_type={{ filter_event_type or '' }}&outcome={{ filter_outcome or '' }}&offset={{ prev_offset }}&limit={{ limit }}">{{ _("‹ Prev") }}</a>{% endif %}
+  {% if page < pages %}<a href="/audit/auth?event_type={{ filter_event_type or '' }}&outcome={{ filter_outcome or '' }}&offset={{ next_offset }}&limit={{ limit }}">{{ _("Next ›") }}</a>{% endif %}
+</nav>
+{% endblock %}

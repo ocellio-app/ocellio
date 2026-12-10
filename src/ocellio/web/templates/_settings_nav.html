@@ -1,0 +1,14 @@
+{# Settings sidebar (owner 2026-12-08, decision 06b17bf7): "You" for the own
+   account, "Workspace" for admins. Desktop: a column on the left; narrow
+   screens: one scrollable row above the content. Groups come from
+   web/settings_nav.py via render(). #}
+<nav class="set-nav" aria-label="{{ _("Settings") }}">
+  {% for group in settings_nav %}
+  <div class="set-nav-group">
+    {% if group.label %}<p class="set-nav-label">{{ group.label }}</p>{% endif %}
+    {% for item in group.items %}
+    <a class="set-nav-item" href="{{ item.href }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</nav>

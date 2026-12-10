@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ _("First-time setup") }} — ocellio{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>{{ _("First-time setup") }}</h1>
+  <p class="muted">{{ _("One-time setup for the first admin account. What happens:") }}</p>
+  <ol class="muted setup-steps">
+    <li>{% trans trimmed %}<strong>Setup code</strong>: enter the setup code from the server log
+        (<code>docker compose logs app</code>) — or the <code>pt_…</code> admin token whose
+        SHA-256 is configured as <code>OCELLIO_ADMIN_TOKEN_HASH</code>.{% endtrans %}</li>
+    <li>{% trans trimmed %}<strong>Passkey</strong>: your browser asks for Touch&nbsp;ID,
+        Face&nbsp;ID, Windows&nbsp;Hello or a security key. This registers the
+        first passkey for the admin account.{% endtrans %}</li>
+    <li>{% trans trimmed %}<strong>Done</strong>: you land on Pulse, already signed in.{% endtrans %}</li>
+  </ol>
+  <p class="muted">{% trans trimmed %}Every later sign-in: <strong>Sign in with passkey</strong> on the
+     login page. Once a passkey exists, this setup page closes for good and the
+     setup code stops working.{% endtrans %}</p>
+  <form id="bootstrap-form" method="post" action="/bootstrap/session">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="admin-token">{{ _("Setup code or admin token") }}</label>
+    <input id="admin-token" name="admin_token" type="password" required
+           autocomplete="off" spellcheck="false" placeholder="pt_…">
+    <button id="bootstrap-btn" type="submit">{{ _("Start setup") }}</button>
+    <p id="bootstrap-status" class="muted" role="status" hidden></p>
+    <p id="login-error" class="error" role="alert"></p>
+  </form>
+</section>
+<script src="/assets/{{ asset_v }}/login.js" data-mode="register"></script>
+{% endblock %}

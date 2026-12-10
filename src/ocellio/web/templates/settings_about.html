@@ -1,0 +1,102 @@
+{% extends "_settings_layout.html" %}
+{% block title %}{{ _("About") }} — ocellio{% endblock %}
+{% block head_title %}{{ _("About") }}{% endblock %}
+{% block head_lede %}{{ _("Version, health and the state of this instance.") }}{% endblock %}
+
+{# Task 06b1aa53, mockup 2026-12-10 (/about/): version and source for everyone
+   (AGPL-3.0 §13), the cards below only for admins. State as a dot before the
+   text, no coloured frames (owner 2026-12-08). #}
+{% macro st(cls, text) %}<span class="ab-st {{ cls }}">{{ text }}</span>{% endmacro %}
+
+{% block settings_body %}
+  <section class="card set-section">
+    <h2>{{ _("Version") }}</h2>
+    <div class="ab-hero"><b>ocellio v{{ pub.version }}</b>{{ st(state, state_label) }}</div>
+    <dl class="ab-dl">
+      <dt>{{ _("Commit") }}</dt>
+      <dd>{% if pub.commit_url %}<a href="{{ pub.commit_url }}">{{ pub.commit_short }}</a>{% else %}{{ pub.commit_short }}{% endif %}</dd>
+      <dt>{{ _("License") }}</dt>
+      <dd>{{ pub.license }} · <a href="{{ pub.source_url }}">{{ _("Source code") }}</a></dd>
+      {% if info %}
+      <dt>{{ _("Up since") }}</dt><dd>{{ info.runtime.started_at | dt }}</dd>
+      {% endif %}
+    </dl>
+    {% if info %}
+    <div class="ab-actions">
+      <button type="button" class="btn" data-copy-url="/settings/about.json"
+              data-done="{{ _("Copied") }}">{{ _("Copy diagnostics") }}</button>
+      <a class="btn" href="/settings/about.json">{{ _("Diagnostics (JSON)") }}</a>
+      <a class="btn" href="/health">{{ _("Health endpoint") }}</a>
+    </div>
+    <p class="muted">{{ _("The diagnostics contain no secret values, only whether a setting is configured.") }}</p>
+    {% else %}
+    <p class="muted">{{ _("Details about the system are shown to admins.") }}</p>
+    {% endif %}
+  </section>
+
+  {% if info %}
+  {% set h = info.health %}{% set g = info.graph %}{% set a = info.access %}{% set r = info.runtime %}
+  <div class="ab-grid">
+  <section class="card set-section">
+    <h2>{{ _("Health") }}</h2>
+    <dl class="ab-dl">
+      <dt>{{ _("Database") }}</dt><dd>{{ st("ok", _("ok · %(ms)s ms", ms=h.db_ms)) }}</dd>
+      <dt>{{ _("Semantic search") }}</dt>
+      <dd>{% if h.sidecar_ok is none %}{{ st("off", _("built-in stub, no embedding service")) }}
+        {%- elif h.sidecar_ok %}{{ st("ok", _("embedding service ok")) }}
+        {%- else %}{{ st("warn", _("embedding service does not answer")) }}{% endif %}</dd>
+      <dt>{{ _("Migrations") }}</dt>
+      <dd>{{ st("ok", _("%(n)s applied · latest %(name)s (%(at)s)", n=h.migrations, name=h.migration_latest.split("_")[0], at=h.migration_at | dt)) }}</dd>
+      <dt>{{ _("Backup") }}</dt>
+      <dd>{% if h.backup_ok is none %}{{ st("off", _("no run reported yet")) }}
+        {%- elif not h.backup_ok %}{{ st("warn", _("last run failed · %(at)s", at=h.backup_at | dt)) }}
+        {%- elif h.backup_stale %}{{ st("warn", _("no run for more than a day · last %(at)s", at=h.backup_at | dt)) }}
+        {%- elif h.backup_scheduled %}{{ st("ok", _("last run · %(at)s", at=h.backup_at | dt)) }}
+        {%- else %}{{ st("ok", _("before the last migration · %(at)s", at=h.backup_at | dt)) }}{% endif %}</dd>
+      <dt>{{ _("Curator") }}</dt>
+      <dd>{{ st("ok", _("%(q)s queued", q=h.curator_pending) ~ " · " ~ ngettext("%(num)s proposal to review", "%(num)s proposals to review", h.proposals_pending)) }}</dd>
+      <dt>{{ _("Mail") }}</dt>
+      <dd>{% if h.mail %}{{ st("ok", _("configured")) }}{% else %}{{ st("off", _("not configured")) }}{% endif %}</dd>
+      <dt>{{ _("Identity issuer") }}</dt>
+      <dd>{% if h.issuer == "on" %}{{ st("ok", _("On")) }}{% elif h.issuer == "off" %}{{ st("off", _("Off")) }}{% else %}{{ st("warn", _("Configuration error")) }}{% endif %}</dd>
+      <dt>GitHub</dt>
+      <dd>{% if h.github %}{{ st("ok", _("app connected") ~ " · " ~ ngettext("%(num)s repository", "%(num)s repositories", h.github_repos)) }}{% else %}{{ st("off", _("not connected")) }}{% endif %}</dd>
+    </dl>
+  </section>
+
+  <section class="card set-section">
+    <h2>{{ _("Graph") }}</h2>
+    <dl class="ab-dl">
+      <dt>{{ _("Entries") }}</dt><dd>{{ _("%(n)s active · %(k)s kinds", n=g.entries, k=g.kinds) }}</dd>
+      <dt>{{ _("Connections") }}</dt><dd>{{ _("%(n)s active · %(r)s relations", n=g.edges, r=g.relations) }}</dd>
+      <dt>{{ _("Projects") }}</dt><dd>{{ g.projects }} · {{ ngettext("%(num)s context", "%(num)s contexts", g.contexts) }}</dd>
+      <dt>{{ _("Events") }}</dt><dd>{{ _("%(n)s · last change %(at)s", n=g.events, at=g.last_event | dt) }}</dd>
+      <dt>{{ _("Embeddings") }}</dt>
+      <dd>{{ _("%(n)s of %(total)s entries", n=g.embedded, total=g.entries) }}{% if g.embedding_model %} · {{ g.embedding_model }}{% endif %}</dd>
+    </dl>
+  </section>
+
+  <section class="card set-section">
+    <h2>{{ _("Access") }}</h2>
+    <dl class="ab-dl">
+      <dt>{{ _("Members") }}</dt><dd>{{ ngettext("%(num)s person", "%(num)s people", a.people) }} · {{ ngettext("%(num)s admin", "%(num)s admins", a.admins) }}</dd>
+      <dt>{{ _("Agents") }}</dt><dd>{{ _("%(n)s active", n=a.agents) }}</dd>
+      <dt>{{ _("Approved apps") }}</dt><dd>{{ a.apps }}</dd>
+      <dt>{{ _("Sessions") }}</dt><dd>{{ _("%(n)s signed in", n=a.sessions) }}</dd>
+      <dt>{{ _("Sign-in") }}</dt><dd>{{ _("passkey first on %(n)s of %(total)s accounts", n=a.passkey_first, total=a.people) }}</dd>
+    </dl>
+  </section>
+
+  <section class="card set-section">
+    <h2>{{ _("Runtime") }}</h2>
+    <dl class="ab-dl">
+      <dt>Python</dt><dd>{{ r.python }}</dd>
+      <dt>PostgreSQL</dt><dd>{{ (r.postgres or "").split(" ")[0] }}{% if r.pgvector %} · pgvector {{ r.pgvector }}{% endif %}</dd>
+      <dt>{{ _("Public address") }}</dt><dd>{{ r.public_origin }}</dd>
+      <dt>{{ _("MCP endpoint") }}</dt><dd>{{ r.mcp_endpoint }}</dd>
+    </dl>
+  </section>
+  </div>
+  <script src="/assets/{{ asset_v }}/about.js"></script>
+  {% endif %}
+{% endblock %}

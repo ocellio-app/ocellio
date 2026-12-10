@@ -1,0 +1,133 @@
+# ocellio — self-hosting with one command (task 06b09312-1057).
+#
+#   echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+#   docker compose up -d
+#   docker compose logs app | grep "setup code"      # then open /bootstrap
+#
+# Services: app (web + MCP on :8080), Postgres with pgvector, the BGE-M3
+# embedding sidecar (semantic search; ~2.5 GB model download, plan 3-4 GB RAM),
+# the embed and curator workers, and an encrypted local backup.
+#
+# Without embeddings (small machines): add the stub overlay —
+#   docker compose -f docker-compose.yml -f docker-compose.stub.yml up -d
+#
+# Passkeys need HTTPS, except on localhost. For access from other machines put
+# a TLS reverse proxy in front and set OCELLIO_PUBLIC_ORIGIN / OCELLIO_RP_ID in
+# .env (see README).
+name: ocellio
+
+x-db: &db
+  OCELLIO_DATABASE_URL: postgresql://ocellio:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/ocellio
+
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ocellio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ocellio
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ocellio -d ocellio"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *db
+      OCELLIO_RP_ORIGIN: ${OCELLIO_PUBLIC_ORIGIN:-http://localhost:8080}
+      OCELLIO_RP_ID: ${OCELLIO_RP_ID:-localhost}
+      OCELLIO_STUB_SIDECAR: "false"
+      OCELLIO_SIDECAR_URL: http://sidecar:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${OCELLIO_PORT:-8080}:8080"
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "python -c \"import urllib.request,sys; r=urllib.request.urlopen('http://localhost:8080/health'); sys.exit(0 if r.status==200 else 1)\""
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  worker:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *db
+      OCELLIO_STUB_SIDECAR: "false"
+      OCELLIO_SIDECAR_URL: http://sidecar:8000
+    command: ["python", "-m", "ocellio.embed.worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  curator-worker:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *db
+    command: ["python", "-m", "ocellio.curator.worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Hourly pg_dump, encrypted with age, kept 48 h in the "backups" volume; the
+  # app also asks it for a fresh dump before every migration. Without a
+  # recipient in OCELLIO_BACKUP_AGE_RECIPIENTS it creates one key next to the
+  # dumps — copy it out (README "Backups"): restores need it.
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    environment:
+      OCELLIO_INSTANCE: selfhost
+      OCELLIO_BACKUP_DIR: /backup/selfhost
+      OCELLIO_BACKUP_AUTO_KEY: "true"
+      OCELLIO_BACKUP_AGE_RECIPIENTS: ${OCELLIO_BACKUP_AGE_RECIPIENTS:-}
+      PGHOST: postgres
+      PGUSER: ocellio
+      PGDATABASE: ocellio
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - backups:/backup
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  sidecar:
+    build: ./sidecar
+    restart: unless-stopped
+    volumes:
+      - model_cache:/root/.cache/huggingface
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "python -c \"import urllib.request,sys; r=urllib.request.urlopen('http://localhost:8000/health'); sys.exit(0 if r.status==200 else 1)\""
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+
+volumes:
+  pgdata:
+  backups:
+  model_cache:

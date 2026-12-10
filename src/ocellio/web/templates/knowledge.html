@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% from "_knowledge.html" import start_row, group_card, mini_row, hit, facet_col %}
+{% block title %}{{ _("Knowledge") }} — ocellio{% endblock %}
+{% block content %}
+{# Knowledge v3 (spec 2026-09-29 §5.2, a45): two states under the same
+   header. Without search and filter the landing view (new & changed by
+   project, recently viewed, well connected, skills), otherwise hits with
+   facets within the hits. Read-only; styles in knowledge.css. #}
+<div class="shell pv wx">
+  <header class="pv-head wx-head">
+    <h1>{{ _("Knowledge") }}</h1>
+    <p class="pv-since">{% for s in head_stats %}<span class="pv-stat">{{ s }}</span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  </header>
+
+  {# Search field: GET form, input 16 px (no iOS zoom). Active filters are kept
+     via hidden inputs, a new search starts at page 1 and by
+     relevance (no seite/sort field). The pill is a <label>: a tap on the
+     magnifier or the inner padding focuses the field (otherwise only 26 px high). #}
+  <form class="wx-search{% if f.q %} is-active{% endif %}" method="GET" action="/entities" role="search">
+    <label class="wx-field">
+      <svg class="wx-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+      <input class="wx-input" type="search" name="q" value="{{ f.q }}"
+             placeholder="{{ _("Search knowledge …") }}" autocomplete="off"
+             aria-label="{{ _("Search knowledge") }}">
+      {% if f.q %}<a class="wx-clear" href="{{ href(q='') }}" aria-label="{{ _("Clear search") }}">×</a>
+      <span class="wx-hint">{{ _("lexical + vector (RRF)") }}</span>{% endif %}
+    </label>
+    {% if f.kind %}<input type="hidden" name="kind" value="{{ f.kind }}">{% endif %}
+    {% if f.kontext %}<input type="hidden" name="kontext" value="{{ f.kontext }}">{% endif %}
+    {% if f.projekt %}<input type="hidden" name="projekt" value="{{ f.projekt }}">{% endif %}
+    {% if f.seit %}<input type="hidden" name="seit" value="{{ f.seit }}">{% endif %}
+    <button type="submit" class="sr-only">{{ _("Search") }}</button>
+  </form>
+
+  {% if result is none %}
+  {# ---- A) Landing view ------------------------------------------------ #}
+  <div class="wx-quick">
+    <span class="wx-quick-label">{{ _("Quick filters:") }}</span>
+    <div class="chips wx-chips" role="group" aria-label="{{ _("Filter by type") }}">
+      {% for k in quick_kinds %}
+      <a class="chip" href="{{ href(kind=k.name) }}"><span class="kdot k-{{ k.slug }}" aria-hidden="true"></span>{{ k.name }} <span class="chip-n">{{ k.n }}</span></a>
+      {% endfor %}
+    </div>
+    {# Context picker (v2.1 pattern: data-menu/nav.js, panel with counts).
+       Two columns (wx-ctx-panel): contexts have neither a freshness dot nor
+       a time label, empty columns pushed the counts into the middle of the panel. #}
+    <div class="filterbar-sel" data-menu="kontext">
+      <button type="button" class="sel-btn" data-menu-btn aria-haspopup="true" aria-expanded="false">
+        {{ _("Context") }}: {{ _("All") }} <span class="sel-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="sel-panel wx-ctx-panel" data-menu-panel hidden>
+        <a class="sel-item is-active" href="/entities">
+          <span class="sel-name">{{ _("All contexts") }}</span>
+          <span class="sel-cnt">{{ kind_total }}</span>
+        </a>
+        {% for c in facets.contexts %}
+        <a class="sel-item" href="{{ href(kontext=c.name) }}">
+          <span class="sel-name">{{ c.name }}</span>
+          <span class="sel-cnt">{{ c.n }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="wx-cols">
+    <section class="wx-col-main" aria-label="{{ _("New and changed") }}">
+      {% if landing.groups or landing.orphan %}
+      <p class="pv-label">{{ _("New & changed since %(when)s · by project", when=marker_label) }}</p>
+      <div class="wx-groups">
+        {% for g in landing.groups %}{{ group_card(g, href) }}{% endfor %}
+        {% if landing.more_projects %}<a class="wx-gmore-projects" href="/projects">{{ ngettext("+%(num)s more project with changes", "+%(num)s more projects with changes", landing.more_projects) }} → {{ _("Projects") }}</a>{% endif %}
+        {% if landing.orphan %}{{ group_card(landing.orphan, href) }}{% endif %}
+      </div>
+      {% elif landing.latest %}
+      <p class="pv-label">{{ _("Recently changed") }}</p>
+      <div class="pv-card wx-list">
+        {% for r in landing.latest %}{{ start_row(r) }}{% endfor %}
+      </div>
+      {% else %}
+      <p class="pv-card wx-empty">{% trans trimmed %}No knowledge in the graph yet. Entries are only created over MCP (<code>save_entity</code>): connect an agent under <a href="/settings/agents">Agents</a> and get going through it.{% endtrans %}</p>
+      {% endif %}
+    </section>
+
+    <aside class="wx-col-side" aria-label="{{ _("Read next") }}">
+      {# "Recently viewed": knowledge.js fills the list from localStorage and
+         makes the block visible; without JS or without entries it stays off. #}
+      <section id="wsn-seen" class="wx-block" aria-label="{{ _("Recently viewed") }}" data-initials="{{ initials_json }}" hidden>
+        <p class="pv-label">{{ _("Recently viewed") }}</p>
+        <div class="pv-card wx-mini-list" id="wsn-seen-list"></div>
+      </section>
+      {% if landing.hubs %}
+      <section class="wx-block" aria-label="{{ _("Well connected") }}">
+        <p class="pv-label">{{ _("Well connected") }}</p>
+        <div class="pv-card wx-mini-list">
+          {% for h in landing.hubs %}{{ mini_row(h, edges_label(h.n)) }}{% endfor %}
+        </div>
+      </section>
+      {% endif %}
+      {% if landing.skills %}
+      <p class="wx-skills"><b>{{ _("Skills") }}</b> · {{ landing.skills.n }} {{ "Vorlage" if landing.skills.n == 1 else "Vorlagen" }} ({{ landing.skills.names|join(", ") }}{% if landing.skills.n > landing.skills.names|length %} …{% endif %})<br>
+        <a href="{{ href(kind='skill') }}">{{ _("All skills →") }}</a></p>
+      {% endif %}
+    </aside>
+  </div>
+
+  {% else %}
+  {# ---- B) Search or filtered list -------------------------------------- #}
+  {% set show_facets = hits or fv.projects or fv.kinds %}
+  <div class="filter-active wx-active" aria-label="{{ _("Active filters") }}">
+    <span class="fa-label">{{ _("Active:") }}</span>
+    {% for tk in tokens %}
+    <a class="fa-token" href="{{ tk.href }}" aria-label="{{ _("Remove filter %(name)s", name=tk.label) }}">{{ tk.label }} <span aria-hidden="true">×</span></a>
+    {% endfor %}
+    <p class="wx-resultline"><span><b>{{ line.count }}</b>{% if f.q %}<span class="wx-rl-q"> {% trans q=f.q %}for “{{ q }}”{% endtrans %}</span>{% endif %}{% if line.rest %} {{ line.rest }}{% endif %}{% if line.note %} · {{ line.note }}{% endif %}{% if f.q and result.total > 1 %} · {% if f.sort %}<a href="{{ href(sort='') }}">{{ _("by relevance") }}</a> · <b aria-current="true">{{ _("by date") }}</b>{% else %}<b aria-current="true">{{ _("by relevance") }}</b> · <a href="{{ href(sort='datum') }}">{{ _("by date") }}</a>{% endif %}{% endif %}</span>{% if show_facets %}<a class="wx-jump" href="#wx-facets">{{ _("Filter ↓") }}</a>{% endif %}</p>
+  </div>
+
+  <div class="wx-cols wx-cols-search">
+    <section class="wx-col-main" aria-label="{{ _("Results") }}">
+      {% if hits %}
+      <div class="pv-card wx-hits" id="wx-hits">
+        {% for h in hits %}{{ hit(h, edges_label) }}{% endfor %}
+      </div>
+      {# Pagination: "Page X of Y" (X = page+1) + filter-preserving previous/next. #}
+      {% if result.pages > 1 %}
+      <nav class="wx-pager" aria-label="{{ _("Pages") }}">
+        {% if result.page > 0 %}<a class="btn btn-ghost" href="{{ href(seite=(result.page if result.page > 1 else none)) }}" rel="prev">{{ _("← Back") }}</a>{% else %}<span class="btn btn-ghost wx-pg-off" aria-disabled="true">{{ _("← Back") }}</span>{% endif %}
+        <span class="wx-pageno">{{ _("Page %(n)s of %(total)s", n=result.page + 1, total=result.pages) }}</span>
+        {% if result.page + 1 < result.pages %}<a class="btn btn-ghost" href="{{ href(seite=result.page + 2) }}" rel="next">{{ _("Next →") }}</a>{% else %}<span class="btn btn-ghost wx-pg-off" aria-disabled="true">{{ _("Next →") }}</span>{% endif %}
+      </nav>
+      {% endif %}
+      {% else %}
+      <p class="pv-card wx-empty">{% if empty.filters %}{% trans lead=empty.lead, filters=empty.filters %}{{ lead }} with {{ filters }}.{% endtrans %} <a href="{{ empty.reset }}">{{ _("Reset filters") }}</a>{% else %}{% trans lead=empty.lead %}{{ lead }}. Try other words or{% endtrans %} <a href="{{ empty.reset }}">{{ _("go back to the overview") }}</a>{% endif %}</p>
+      {% endif %}
+    </section>
+    {% if show_facets %}{{ facet_col(fv) }}{% endif %}
+  </div>
+  {% endif %}
+</div>
+<script src="/assets/{{ asset_v }}/knowledge.js"></script>
+<script src="/assets/{{ asset_v }}/feedx.js"></script>
+{% endblock %}

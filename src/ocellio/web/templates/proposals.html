@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}{{ _("Review") }} — ocellio{% endblock %}
+{% block content %}
+<div class="shell">
+  <header class="px-head"><h1>{{ _("Review") }}</h1></header>
+  <p class="muted">{% trans trimmed total=total %}Self-improvements proposed by the curator —
+     grouped by type, in plain words. Nothing changes until you approve it here; every
+     applied action stays reversible. {{ total }} open.{% endtrans %}</p>
+
+  {% if active_project %}<p class="tri-filter">{{ _("Only proposals in the project") }} <a href="/projects/{{ active_project.id }}">{{ active_project.title }}</a> · <a href="/proposals">{{ _("show all projects") }}</a></p>{% endif %}
+
+  <nav class="chips" aria-label="{{ _("Context") }}">
+    <a class="chip {% if not active_context %}is-active{% endif %}" href="/proposals">{{ _("all") }}</a>
+    {% for c in contexts %}
+    <a class="chip {% if active_context == c %}is-active{% endif %}"
+       href="/proposals?context={{ c }}">{{ c }}</a>
+    {% endfor %}
+  </nav>
+
+  {% for g in groups %}
+  <section class="tri-group" aria-label="{{ g.title }}">
+    <header class="tri-head" data-undo-row>
+      <div class="tri-head-text">
+        <b class="tri-title">{{ g.title }} ({{ g.count }})</b>
+        <p class="tri-explain">{{ g.explain_line }}</p>
+      </div>
+      <div class="tri-bulk">
+        <form method="post" action="/proposals/bulk">
+          {{ csrf_field(csrf_token) }}
+          <input type="hidden" name="action" value="approve">
+          <input type="hidden" name="action_type" value="{{ g.action_type }}">
+          <input type="hidden" name="context" value="{{ active_context or '' }}">
+          <input type="hidden" name="projekt" value="{{ active_project.id if active_project else '' }}">
+          <input type="hidden" name="next" value="{{ back_url }}">
+          <button type="submit" class="btn-ok btn-bulk">{{ _("Approve all %(n)s", n=g.count) }}</button>
+        </form>
+        <form method="post" action="/proposals/bulk">
+          {{ csrf_field(csrf_token) }}
+          <input type="hidden" name="action" value="reject">
+          <input type="hidden" name="action_type" value="{{ g.action_type }}">
+          <input type="hidden" name="context" value="{{ active_context or '' }}">
+          <input type="hidden" name="projekt" value="{{ active_project.id if active_project else '' }}">
+          <input type="hidden" name="next" value="{{ back_url }}">
+          <button type="submit" class="btn-no btn-bulk">{{ _("Reject all %(n)s", n=g.count) }}</button>
+        </form>
+      </div>
+    </header>
+
+    {% for p in g.proposals %}
+    <article class="tri-card">
+      <p class="tri-card-explain">{{ p.explain }}</p>
+      <div class="tri-card-conf">
+        <div class="conf-bar" aria-hidden="true"><span class="conf-fill {{ p.conf_class }}"></span></div>
+        <span class="tri-conf">{{ p.conf_pct }} %</span>
+        <span class="tri-by">{{ p.proposed_by }}</span>
+      </div>
+      <div class="tri-card-actions">
+        <form method="post" action="/proposals/{{ p.id }}/approve">
+          {{ csrf_field(csrf_token) }}<input type="hidden" name="next" value="{{ back_url }}">
+          <button type="submit" class="btn-ok" aria-label="{{ _("Accept") }}">✓</button>
+        </form>
+        <form method="post" action="/proposals/{{ p.id }}/reject">
+          {{ csrf_field(csrf_token) }}<input type="hidden" name="next" value="{{ back_url }}">
+          <button type="submit" class="btn-no" aria-label="{{ _("Reject") }}">✗</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+  {% endfor %}
+
+  {% if not groups %}
+  <p class="inbox-empty">{{ _("No open proposals ✓. The curator reports when it finds something.") }}</p>
+  {% endif %}
+</div>
+<script src="/assets/{{ asset_v }}/pulse.js"></script>
+{% endblock %}

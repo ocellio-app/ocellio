@@ -1,0 +1,16 @@
+# Overlay without embeddings: no BGE-M3 sidecar, deterministic stub vectors.
+# Search still works by words (including character search for Chinese and
+# Japanese); semantic ranking is off. Used by scripts/smoke.sh and for small
+# machines:
+#   docker compose -f docker-compose.yml -f docker-compose.stub.yml up -d
+services:
+  app:
+    environment:
+      OCELLIO_STUB_SIDECAR: "true"
+
+  worker:
+    environment:
+      OCELLIO_STUB_SIDECAR: "true"
+
+  sidecar:
+    profiles: ["embeddings"]   # not started unless --profile embeddings

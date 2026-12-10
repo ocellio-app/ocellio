@@ -1,0 +1,47 @@
+{% from "_macros.html" import kind_badge, connection_group %}
+{# UX wave D peek partial: the entity article innards without base chrome,
+   share affordance, or scripts — server-rendered and server-escaped, safe
+   to insert into the peek slide-over via innerHTML under strict CSP. #}
+<div class="peek-article">
+  <h1 class="entity-title" dir="auto">{{ entity.title }}</h1>
+  <div class="badge-row">
+    {{ kind_badge(entity.kind) }}
+    <span class="ctx">{{ entity.context }}</span>
+    <span class="status">{{ entity.status }}</span>
+    <span class="tag mono">v{{ entity.version }}</span>
+    <span class="tag">{{ _("updated %(when)s", when=updated_label) }}</span>
+    {% if is_secret %}<span class="secret-flag">{{ _("secret — redacted") }}</span>{% endif %}
+  </div>
+
+  <h2>{{ _("Body") }}</h2>
+  <div class="card markdown-body">
+    {% if is_secret %}<p class="muted">🔒 {{ _("Secret — the body cannot be viewed in the browser.") }}</p>
+    {% elif body %}{{ body_html|safe }}
+    {% else %}<p class="muted">{{ _("No body.") }}</p>{% endif %}
+  </div>
+
+  {% if not is_secret and has_attributes %}
+  <h2>{{ _("Attributes") }}</h2>
+  <div class="card"><pre>{{ properties }}</pre></div>
+  {% endif %}
+
+  <h2>{{ _("Connections (%(n)s)", n=connection_count) }}</h2>
+  <div class="card">
+    {% for g in groups %}{{ connection_group(g, asof_qs) }}{% endfor %}
+    {% if provenance_groups %}
+    <details class="backlinks">
+      <summary>{{ _("Provenance (%(n)s)", n=provenance_count) }}</summary>
+      {% for g in provenance_groups %}{{ connection_group(g, asof_qs) }}{% endfor %}
+    </details>
+    {% endif %}
+    {% if backlink_groups %}
+    <details class="backlinks">
+      <summary>{{ _("Mentioned in (%(n)s)", n=backlink_count) }}</summary>
+      {% for g in backlink_groups %}{{ connection_group(g, asof_qs) }}{% endfor %}
+    </details>
+    {% endif %}
+    {% if not groups and not backlink_groups and not provenance_groups %}
+    <p class="muted">{{ _("No connections yet.") }}</p>
+    {% endif %}
+  </div>
+</div>

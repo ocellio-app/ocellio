@@ -1,0 +1,121 @@
+/* ============================================================================
+   ocellio — design tokens: brand constants and the light theme on :root, the
+   dark overrides in the data-theme="dark" block. Custom properties only.
+   Loads first; every other sheet (app/auth/graph/entity, layout, components,
+   code) reads these via var(). theme.js sets data-theme before first paint.
+   ============================================================================ */
+
+:root {
+  /* brand constants (theme-independent) */
+  --purple: #a05cff; --teal-vivid: #4fd1c5; --navy: #102a43;
+  --brand-grad: linear-gradient(135deg, #a05cff 0%, #4fd1c5 100%);
+
+  /* light (default) */
+  --ink:    #eceff3;   /* page */
+  --panel:  #ffffff;   /* surfaces */
+  --raised: #f4f7fb;   /* hover / inputs */
+  --line:   #dbe1e9;   /* hairlines */
+  --line2:  #eef1f5;   /* quiet table-row dividers */
+  --fg:     #102a43;   /* navy ink */
+  --muted:  #566679;
+  --faint:  #6a7787;   /* 4.56:1 on --panel; #6b7888 was just under 4.5 at 4.4994:1 */
+  --faint2: #9aa7b6;   /* breadcrumb chevrons, timestamps */
+  --pagebg: #f4f7fb;   /* detail/doc reading background */
+  --accent: #7a3df0;   /* brand purple, contrast-tuned on white */
+  --accent-hi: #6a2fd6;
+  /* Link text and active tabs (review RC): --accent holds 5.6:1 on white, in the
+     dark block the lighter purple sits here. Surfaces (buttons, new dot,
+     badges) stay on --accent. */
+  --link: var(--accent); --link-hover: var(--accent-hi);
+  --on-accent: #ffffff;
+  /* Teal as text (code, kind badges): 6.4:1 on white, 5.0:1 on its own 16 %
+     badge tint (axe 2026-12-08: #168a7f gave 4.22 and 3.45). */
+  --teal:   #0d6b63;
+  --danger: #d8453a;
+  --ok:     #168a7f;
+  --ok-text: #0f766e;   /* --ok as text: 5.5:1 on --panel (--ok only 4.22:1) */
+  --glow:   rgba(160,92,255,0.12);
+
+  /* Keyboard focus in the brand purple. Orange as an action colour was tried and
+     taken out again (owner 2026-12-08: "Der Orange Akzent past leider noch nicht").
+     The one primary action of a screen uses --accent (.btn-primary). */
+  --focus: var(--accent);
+
+  /* Puls/Shell aliases (S5-A): the component stylesheets (layout.css,
+     components.css) reference these; without a definition their light fallback
+     literals would win in dark theme (white nav/cards on navy). --surface/--border
+     alias the theme-switched --panel/--line (var() resolves lazily, so one alias
+     serves both themes; re-stated in the dark block for explicitness).
+     --accent-soft/--accent-border are the Inbox/marker tint — per-theme values. */
+  --surface: var(--panel); --border: var(--line);
+  --accent-soft: #efe7ff; --accent-border: #c9b8ff;
+
+  /* Puls v2.2 — event type colors (dataviz-validated, CVD-safe, per theme):
+     band segments, summary bars, legend. Light values here, dark in the block. */
+  --ev-created: #2e9e6b; --ev-linked: #4f7fd9; --ev-updated: #b0801f; --ev-other: #8a5bc4;
+  /* Puls v3 — event icon surfaces per type (spec §4.3) and calm sparkline bars. */
+  --ev-created-soft: #dff3e9; --ev-updated-soft: #fdf3d8; --ev-linked-soft: #e3ecfb;
+  --ev-other-soft: #f3e3fb; --ev-pushed-soft: #e3f1f7;
+  --spark-idle: #c4cbd6;
+  /* S5-F — board status colors (light): edge on the left per task row + blocked surface. */
+  --st-open: #6b7684; --st-progress: #4f7fd9; --st-done: #2e9e6b;
+  --st-blocked: #c04b3d; --st-blocked-soft: #fbe9e6; --st-closed: #a9a49c;
+  /* Project color wheel (theme-invariant, deterministic per project via
+     project_color_idx): defined ONLY here, applies identically in both themes. */
+  --pj-0: #1f9fb0; --pj-1: #c96a3a; --pj-2: #5b62d6; --pj-3: #96982f; --pj-4: #c75f9b;
+
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk", ui-sans-serif, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, monospace;
+
+  --r: 12px; --r-sm: 7px;
+  --maxw: 1200px;   /* Puls v3 §4.2 / WP-3 F034: page frame like .shell */
+  --shadow: 0 14px 40px -18px rgba(16,42,67,0.28);
+}
+
+:root[data-theme="dark"] {
+  /* Graphite (owner 2026-12-08, decision 06b17bf7): neutral near-black with a
+     hint of blue instead of navy, muted purple instead of neon, no gradient. */
+  --ink:    #0f1215;   /* page */
+  --panel:  #171b20;
+  --raised: #1f252c;
+  --line:   #2c343d;
+  --line2:  #232a31;
+  --fg:     #e8e6e1;   /* 13.9:1 on --panel */
+  --muted:  #9ba3ab;   /* 6.8:1 on --panel, 6.0:1 on --raised */
+  --faint:  #8a929a;   /* 5.5:1 on --panel, 4.9:1 on --raised */
+  --faint2: #737c86;   /* chevrons, timestamps (decorative) */
+  --pagebg: #13171b;
+  --accent: #a48af0;   /* muted brand purple, 6.2:1 on --panel */
+  --accent-hi: #b9a4f5;
+  --link: #a48af0; --link-hover: #c4b3f7;
+  --on-accent: #17112e; /* dark ink on the light purple, 6.5:1 */
+  --teal:   #5fb8a5;
+  --danger: #f07a6c;
+  --ok:     #5fb8a5;   /* 7.3:1 on --panel */
+  --ok-text: var(--ok);
+  --glow:   rgba(164,138,240,0.14);
+  --brand-grad: var(--accent);   /* no purple-to-teal gradient in dark */
+  --shadow: 0 16px 44px -18px rgba(0,0,0,0.6);
+
+
+  /* Puls/Shell aliases (dark): --surface/--border track the dark --panel/--line;
+     the Inbox reads as a translucent-purple panel (derived from --glow). */
+  --surface: var(--panel); --border: var(--line);
+  --accent-soft: rgba(164,138,240,0.14); --accent-border: rgba(164,138,240,0.42);
+
+  /* Puls v2.2 — event type colors (dark). The project color wheel (--pj-*)
+     stays theme-invariant → deliberately NOT redone here. */
+  --ev-created: #35a874; --ev-linked: #5b8ce0; --ev-updated: #b08221; --ev-other: #9a6fd0;
+  /* Puls v3 (dark): icon surfaces as a tint of the event color on the panel. */
+  --ev-created-soft: color-mix(in oklab, #35a874 24%, #171b20);
+  --ev-updated-soft: color-mix(in oklab, #b08221 24%, #171b20);
+  --ev-linked-soft: color-mix(in oklab, #5b8ce0 24%, #171b20);
+  --ev-other-soft: color-mix(in oklab, #9a6fd0 24%, #171b20);
+  --ev-pushed-soft: color-mix(in oklab, #4fb3d9 24%, #171b20);
+  --spark-idle: #66707a;   /* 3.4:1 on --panel (graphic contrast) */
+  /* S5-F — board status colors (dark). */
+  --st-open: #8a93a1; --st-progress: #5b8ce0; --st-done: #35a874;
+  --st-blocked: #d0685c; --st-blocked-soft: color-mix(in oklab, #d0685c 18%, #171b20);
+  --st-closed: #7d7972;
+}

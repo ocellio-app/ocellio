@@ -1,0 +1,3332 @@
+# German UI strings for ocellio (task 06b09311).
+# Glossary (owner, 2026-11-27): informal "du"; Passkey, Token and Webhook stay
+# English; Curator -> Kurator, Proposal -> Vorschlag, Shares -> Geteilte Links;
+# kinds are content and never translated; areas: Puls, Wissen, Projekte, Graph.
+msgid ""
+msgstr ""
+"Project-Id-Version:  ocellio\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-27 12:58+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: de\n"
+"Language-Team: German\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(client)s wants to access your ocellio knowledge graph."
+msgstr "%(client)s möchte auf deinen ocellio-Wissensgraphen zugreifen."
+
+#, python-format
+msgid "%(count)s agent token expires within %(days)s days: %(names)s. Rotate it below."
+msgid_plural "%(count)s agent tokens expire within %(days)s days: %(names)s. Rotate them below."
+msgstr[0] "%(count)s Agenten-Token läuft in %(days)s Tagen ab: %(names)s. Erneuere ihn unten."
+msgstr[1] "%(count)s Agenten-Tokens laufen in %(days)s Tagen ab: %(names)s. Erneuere sie unten."
+
+#, python-format
+msgid "%(done)s of %(total)s done"
+msgstr "%(done)s von %(total)s erledigt"
+
+#, python-format
+msgid "%(host)s is not a known AI app. Anyone can send you a link to this page — only allow if you started this connection yourself."
+msgstr "%(host)s ist keine bekannte KI-App. Einen Link auf diese Seite kann dir jeder schicken – erlaube den Zugriff nur, wenn du die Verbindung selbst gestartet hast."
+
+#, python-format
+msgid "%(lead)s with %(filters)s."
+msgstr "%(lead)s mit %(filters)s."
+
+#, python-format
+msgid "%(lead)s. Try other words or"
+msgstr "%(lead)s. Andere Begriffe probieren oder"
+
+#, python-format
+msgid "%(n)s actions/7 d"
+msgstr "%(n)s Aktionen/7 d"
+
+#, python-format
+msgid "%(n)s active"
+msgstr "%(n)s aktiv"
+
+#, python-format
+msgid "%(n)s active · %(k)s kinds"
+msgstr "%(n)s aktiv · %(k)s Arten"
+
+#, python-format
+msgid "%(n)s active · %(r)s relations"
+msgstr "%(n)s aktiv · %(r)s Beziehungsarten"
+
+#, python-format
+msgid "%(n)s applied · latest %(name)s (%(at)s)"
+msgstr "%(n)s angewendet · zuletzt %(name)s (%(at)s)"
+
+#, python-format
+msgid "%(n)s changed"
+msgstr "%(n)s geändert"
+
+#, python-format
+msgid "%(n)s d ago"
+msgstr "vor %(n)s Tg"
+
+#, python-format
+msgid "%(n)s h ago"
+msgstr "vor %(n)s Std"
+
+#, python-format
+msgid "%(n)s lines"
+msgstr "%(n)s Zeilen"
+
+#, python-format
+msgid "%(n)s min ago"
+msgstr "vor %(n)s Min"
+
+#, python-format
+msgid "%(n)s new"
+msgstr "%(n)s neu"
+
+#, python-format
+msgid "%(n)s new entry"
+msgid_plural "%(n)s new entries"
+msgstr[0] "%(n)s neue Entität"
+msgstr[1] "%(n)s neue Entitäten"
+
+#, python-format
+msgid "%(n)s new since you"
+msgstr "%(n)s neu seit dir"
+
+#, python-format
+msgid "%(n)s new since your last visit"
+msgstr "%(n)s neu seit deinem letzten Besuch"
+
+#, python-format
+msgid "%(n)s of %(total)s entries"
+msgstr "%(n)s von %(total)s Einträgen"
+
+#, python-format
+msgid "%(n)s of them in %(project)s"
+msgstr "davon %(n)s bei %(project)s"
+
+#, python-format
+msgid "%(n)s of them provenance"
+msgstr "davon %(n)s Provenienz"
+
+#, python-format
+msgid "%(n)s result"
+msgid_plural "%(n)s results"
+msgstr[0] "%(n)s Treffer"
+msgstr[1] "%(n)s Treffer"
+
+#, python-format
+msgid "%(n)s signed in"
+msgstr "%(n)s angemeldet"
+
+#, python-format
+msgid "%(n)s to other projects"
+msgstr "%(n)s zu anderen Projekten"
+
+#, python-format
+msgid "%(n)s · last change %(at)s"
+msgstr "%(n)s · letzte Änderung %(at)s"
+
+#, python-format
+msgid "%(num)s admin"
+msgid_plural "%(num)s admins"
+msgstr[0] "%(num)s Admin"
+msgstr[1] "%(num)s Admins"
+
+#, python-format
+msgid "%(num)s change"
+msgid_plural "%(num)s changes"
+msgstr[0] "%(num)s Änderung"
+msgstr[1] "%(num)s Änderungen"
+
+#, python-format
+msgid "%(num)s commit"
+msgid_plural "%(num)s commits"
+msgstr[0] "%(num)s Commit"
+msgstr[1] "%(num)s Commits"
+
+#, python-format
+msgid "%(num)s connection"
+msgid_plural "%(num)s connections"
+msgstr[0] "%(num)s Verbindung"
+msgstr[1] "%(num)s Verbindungen"
+
+#, python-format
+msgid "%(num)s context"
+msgid_plural "%(num)s contexts"
+msgstr[0] "%(num)s Kontext"
+msgstr[1] "%(num)s Kontexte"
+
+#, python-format
+msgid "%(num)s edge"
+msgid_plural "%(num)s edges"
+msgstr[0] "%(num)s Kante"
+msgstr[1] "%(num)s Kanten"
+
+#, python-format
+msgid "%(num)s edge between projects"
+msgid_plural "%(num)s edges between projects"
+msgstr[0] "%(num)s Kante zwischen Projekten"
+msgstr[1] "%(num)s Kanten zwischen Projekten"
+
+#, python-format
+msgid "%(num)s edge by the curator"
+msgid_plural "%(num)s edges by the curator"
+msgstr[0] "%(num)s Kante vom Kurator"
+msgstr[1] "%(num)s Kanten vom Kurator"
+
+#, python-format
+msgid "%(num)s edge new since you"
+msgid_plural "%(num)s edges new since you"
+msgstr[0] "%(num)s Kante neu seit dir"
+msgstr[1] "%(num)s Kanten neu seit dir"
+
+#, python-format
+msgid "%(num)s entity"
+msgid_plural "%(num)s entities"
+msgstr[0] "%(num)s Entität"
+msgstr[1] "%(num)s Entitäten"
+
+#, python-format
+msgid "%(num)s event"
+msgid_plural "%(num)s events"
+msgstr[0] "%(num)s Ereignis"
+msgstr[1] "%(num)s Ereignisse"
+
+#, python-format
+msgid "%(num)s kind"
+msgid_plural "%(num)s kinds"
+msgstr[0] "%(num)s Art"
+msgstr[1] "%(num)s Arten"
+
+#, python-format
+msgid "%(num)s link from outside"
+msgid_plural "%(num)s links from outside"
+msgstr[0] "%(num)s Verbindung von außen"
+msgstr[1] "%(num)s Verbindungen von außen"
+
+#, python-format
+msgid "%(num)s more in the full graph"
+msgid_plural "%(num)s more in the full graph"
+msgstr[0] "%(num)s weitere im Voll-Graph"
+msgstr[1] "%(num)s weitere im Voll-Graph"
+
+#, python-format
+msgid "%(num)s node"
+msgid_plural "%(num)s nodes"
+msgstr[0] "%(num)s Knoten"
+msgstr[1] "%(num)s Knoten"
+
+#, python-format
+msgid "%(num)s older group in Pulse"
+msgid_plural "%(num)s older groups in Pulse"
+msgstr[0] "%(num)s ältere Gruppe im Puls"
+msgstr[1] "%(num)s ältere Gruppen im Puls"
+
+#, python-format
+msgid "%(num)s person"
+msgid_plural "%(num)s people"
+msgstr[0] "%(num)s Person"
+msgstr[1] "%(num)s Personen"
+
+#, python-format
+msgid "%(num)s project"
+msgid_plural "%(num)s projects"
+msgstr[0] "%(num)s Projekt"
+msgstr[1] "%(num)s Projekte"
+
+#, python-format
+msgid "%(num)s proposal to review"
+msgid_plural "%(num)s proposals to review"
+msgstr[0] "%(num)s Vorschlag zu prüfen"
+msgstr[1] "%(num)s Vorschläge zu prüfen"
+
+#, python-format
+msgid "%(num)s reference not found"
+msgid_plural "%(num)s references not found"
+msgstr[0] "%(num)s Referenz nicht gefunden"
+msgstr[1] "%(num)s Referenzen nicht gefunden"
+
+#, python-format
+msgid "%(num)s repo"
+msgid_plural "%(num)s repos"
+msgstr[0] "%(num)s Repo"
+msgstr[1] "%(num)s Repos"
+
+#, python-format
+msgid "%(num)s repository"
+msgid_plural "%(num)s repositories"
+msgstr[0] "%(num)s Repository"
+msgstr[1] "%(num)s Repositories"
+
+#, python-format
+msgid "%(num)s task in total"
+msgid_plural "%(num)s tasks in total"
+msgstr[0] "%(num)s Task gesamt"
+msgstr[1] "%(num)s Tasks gesamt"
+
+#, python-format
+msgid "%(num)s task · all closed or without status"
+msgid_plural "%(num)s tasks · all closed or without status"
+msgstr[0] "%(num)s Task · alle abgeschlossen oder ohne Status"
+msgstr[1] "%(num)s Tasks · alle abgeschlossen oder ohne Status"
+
+#, python-format
+msgid "%(num)s edge"
+msgid_plural "%(num)s edges"
+msgstr[0] "%(num)s Kante"
+msgstr[1] "%(num)s Kanten"
+
+#, python-format
+msgid "%(ok)s approved, %(fail)s failed."
+msgstr "%(ok)s angenommen, %(fail)s fehlgeschlagen."
+
+#, python-format
+msgid "%(ok)s rejected, %(fail)s failed."
+msgstr "%(ok)s abgelehnt, %(fail)s fehlgeschlagen."
+
+#, python-format
+msgid "%(q)s queued"
+msgstr "%(q)s in der Warteschlange"
+
+#, python-format
+msgid "%(repo)s ↔ %(project)s connected."
+msgstr "%(repo)s ↔ %(project)s verbunden."
+
+#, python-format
+msgid "%(shown)s of %(total)s edges"
+msgstr "%(shown)s von %(total)s Kanten"
+
+msgid "(hidden)"
+msgstr "(verborgen)"
+
+msgid "(no title)"
+msgstr "(ohne Titel)"
+
+msgid "(optional)"
+msgstr "(optional)"
+
+msgid "(unbound)"
+msgstr "(ungebunden)"
+
+msgid "(unknown)"
+msgstr "(unbekannt)"
+
+#, python-format
+msgid "+%(n)s more"
+msgstr "+%(n)s weitere"
+
+#, python-format
+msgid "+%(n)s new"
+msgstr "+%(n)s neu"
+
+#, python-format
+msgid "+%(num)s more project with changes"
+msgid_plural "+%(num)s more projects with changes"
+msgstr[0] "+%(num)s weiteres Projekt mit Änderungen"
+msgstr[1] "+%(num)s weitere Projekte mit Änderungen"
+
+msgid "200+ results"
+msgstr "200+ Treffer"
+
+msgid "<strong>Done</strong>: you land on Pulse, already signed in."
+msgstr "<strong>Fertig</strong>: Du landest im Puls, bereits angemeldet."
+
+msgid "<strong>OCELLIO_WEBHOOK_ENC_KEY is missing or invalid</strong> — without a valid key ocellio cannot store the webhook secret, which GitHub sends only once, when the app is created. Set the key, restart, then create the app here."
+msgstr "<strong>OCELLIO_WEBHOOK_ENC_KEY fehlt oder ist ungültig</strong> — ohne gültigen Key kann ocellio das Webhook-Secret nicht speichern, das GitHub beim Anlegen nur einmal liefert. Key setzen, neu starten, dann hier die App anlegen."
+
+msgid "<strong>Passkey</strong>: your browser asks for Touch&nbsp;ID, Face&nbsp;ID, Windows&nbsp;Hello or a security key. This registers the first passkey for the admin account."
+msgstr "<strong>Passkey</strong>: Dein Browser fragt nach Touch&nbsp;ID, Face&nbsp;ID, Windows&nbsp;Hello oder einem Sicherheitsschlüssel. Damit wird der erste Passkey für das Admin-Konto registriert."
+
+msgid "<strong>Setup code</strong>: enter the setup code from the server log (<code>docker compose logs app</code>) — or the <code>pt_…</code> admin token whose SHA-256 is configured as <code>OCELLIO_ADMIN_TOKEN_HASH</code>."
+msgstr "<strong>Setup-Code</strong>: Gib den Setup-Code aus dem Server-Log ein (<code>docker compose logs app</code>) – oder den <code>pt_…</code>-Admin-Token, dessen SHA-256 als <code>OCELLIO_ADMIN_TOKEN_HASH</code> hinterlegt ist."
+
+msgid "A person with any limit can no longer sign in to the web — only MCP. Admins carry no limit; make them a user first."
+msgstr "Eine Person mit irgendeiner Grenze kann sich nicht mehr im Web anmelden, nur noch per MCP. Admins tragen keine Grenze; mach sie zuerst zum normalen Nutzer."
+
+msgid "A private assistant (context privat), on top of 1 or 2."
+msgstr "Ein privater Assistent (Kontext privat), zusätzlich zu 1 oder 2."
+
+msgid "A user with that email already exists."
+msgstr "Es gibt schon einen Nutzer mit dieser E-Mail-Adresse."
+
+msgid "About"
+msgstr "Über"
+
+msgid "Accept"
+msgstr "Annehmen"
+
+msgid "Access"
+msgstr "Zugang"
+
+msgid "Access token 1&nbsp;hour · refresh token 30&nbsp;days · revocable any time via <span class=\"mono\">/oauth/revoke</span> or the settings (Agents)."
+msgstr "Access-Token 1&nbsp;Stunde · Refresh-Token 30&nbsp;Tage · jederzeit widerrufbar über <span class=\"mono\">/oauth/revoke</span> oder die Einstellungen (Agenten)."
+
+msgid "Account"
+msgstr "Konto"
+
+#, python-format
+msgid "Account %(login)s"
+msgstr "Konto %(login)s"
+
+msgid "Accounts for people and agents. People create their agents themselves under Settings → Agents; open an account to rename it, set a person's rights limit or move an agent to another owner. Each new user gets one personal token (shown once). A token limited to contexts, kinds or read works over MCP only and cannot sign in to the web; a token reset never widens access: it copies scope and lifetime of the user's web token, or of their newest token if they have none."
+msgstr "Konten für Menschen und Agenten. Menschen legen ihre Agenten selbst unter Einstellungen → Agenten an; öffne ein Konto, um es umzubenennen, die Rechtegrenze einer Person zu setzen oder einen Agenten einem anderen Besitzer zuzuordnen. Jeder neue Nutzer bekommt einen persönlichen Token (einmal angezeigt). Ein Token mit Grenze auf Kontexte, Kinds oder Lesen funktioniert nur per MCP und kann sich nicht im Web anmelden; ein Token-Reset erweitert den Zugriff nie: Er übernimmt Umfang und Laufzeit des Web-Tokens des Nutzers oder, falls keiner existiert, des neuesten Tokens."
+
+msgid "Act as"
+msgstr "Handeln als"
+
+msgid "Activate"
+msgstr "Aktivieren"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Active filters"
+msgstr "Aktive Filter"
+
+msgid "Active:"
+msgstr "Aktiv:"
+
+msgid "Activity"
+msgstr "Aktivität"
+
+msgid "Activity log"
+msgstr "Änderungs-Log"
+
+msgid "Activity of the last 14 days"
+msgstr "Aktivität der letzten 14 Tage"
+
+msgid "Actor"
+msgstr "Akteur"
+
+msgid "Add a passkey"
+msgstr "Passkey anlegen"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Admins carry no ceiling. Make them a user first."
+msgstr "Admins haben keine Rechtegrenze. Mach die Person zuerst zum Nutzer."
+
+msgid "Admins only."
+msgstr "Nur für Admins."
+
+msgid "After you approve, redirects back to"
+msgstr "Nach deiner Freigabe geht es zurück zu"
+
+msgid "Agent"
+msgstr "Agent"
+
+#, python-format
+msgid "Agent '%(name)s' created — copy its token now, it is shown only once."
+msgstr "Agent „%(name)s“ angelegt — kopiere seinen Token jetzt, er wird nur einmal angezeigt."
+
+msgid "Agent deactivated."
+msgstr "Agent deaktiviert."
+
+msgid "Agent is already deactivated."
+msgstr "Der Agent ist bereits deaktiviert."
+
+msgid "Agent is deactivated."
+msgstr "Der Agent ist deaktiviert."
+
+msgid "Agent not found."
+msgstr "Agent nicht gefunden."
+
+msgid "Agent prompts"
+msgstr "Agent-Prompts"
+
+msgid "Agents"
+msgstr "Agenten"
+
+msgid "Agents & apps"
+msgstr "Agenten & Apps"
+
+msgid "Agents created at an identity issuer such as koseki write under their own name. Set up in the deployment."
+msgstr "Agenten, die bei einem Identity-Issuer wie koseki angelegt wurden, schreiben unter ihrem eigenen Namen. Eingerichtet im Deployment."
+
+msgid "Agents never get a role."
+msgstr "Agenten bekommen nie eine Rolle."
+
+msgid "All"
+msgstr "Alle"
+
+msgid "All contexts"
+msgstr "Alle Kontexte"
+
+msgid "All entries, latest change first"
+msgstr "Alle Einträge, neueste Änderung zuerst"
+
+msgid "All skills →"
+msgstr "Alle Skills →"
+
+msgid "All systems normal"
+msgstr "Alles in Ordnung"
+
+msgid "Allow"
+msgstr "Erlauben"
+
+msgid "Allow access"
+msgstr "Zugriff erlauben"
+
+msgid "Allow access?"
+msgstr "Zugriff erlauben?"
+
+msgid "Allow the repo on GitHub"
+msgstr "Repo in GitHub freigeben"
+
+#, python-format
+msgid "Already %(role)s."
+msgstr "Bereits %(role)s."
+
+msgid "Also allow changing skills and agent bindings — instructions every agent loads. Leave this off unless this app maintains your skills."
+msgstr "Auch Skills und Agenten-Bindungen ändern erlauben – Anweisungen, die jeder Agent lädt. Lass das aus, außer diese App pflegt deine Skills."
+
+msgid "An admin-scoped token requires the Admin role."
+msgstr "Ein Token mit Admin-Recht braucht die Admin-Rolle."
+
+#, python-format
+msgid "An agent acts in your name over MCP and is shown as “Agent (%(owner)s)”. It never gets more than you have, never admin rights and never a web sign-in. If your account is deactivated, your agents stop at once. Each agent has exactly one token; rotating replaces it. Parallel runners should be separate agents."
+msgstr "Ein Agent handelt per MCP in deinem Namen und erscheint als „Agent (%(owner)s)“. Er bekommt nie mehr Rechte als du, nie Admin-Rechte und nie eine Web-Anmeldung. Wird dein Konto deaktiviert, stoppen deine Agenten sofort. Jeder Agent hat genau einen Token; Erneuern ersetzt ihn. Parallel laufende Instanzen sollten eigene Agenten sein."
+
+msgid "An agent acts with its own rights, never more than yours. Its writes are attributed to the agent."
+msgstr "Ein Agent handelt mit eigenen Rechten, nie mit mehr als deinen. Was er schreibt, wird dem Agenten zugeordnet."
+
+msgid "An agent gets read or write."
+msgstr "Ein Agent bekommt Lesen oder Schreiben."
+
+msgid "An agent writes to your graph in your name, for example Claude Code."
+msgstr "Ein Agent schreibt in deinem Namen in den Graphen, zum Beispiel Claude Code."
+
+msgid "An agent's rights are set by its owner."
+msgstr "Die Rechte eines Agenten legt sein Besitzer fest."
+
+#, python-format
+msgid "App ID %(id)s"
+msgstr "App-ID %(id)s"
+
+msgid "App on this computer"
+msgstr "App auf diesem Computer"
+
+msgid "Append-only event log (newest first)."
+msgstr "Ereignis-Log, nur angehängt (neueste zuerst)."
+
+msgid "Application"
+msgstr "App"
+
+#, python-format
+msgid "Applied %(type)s proposal."
+msgstr "Vorschlag (%(type)s) angewendet."
+
+msgid "Applied automatically."
+msgstr "Automatisch übernommen."
+
+#, python-format
+msgid "Approve all %(n)s"
+msgstr "Alle %(n)s annehmen"
+
+msgid "Approve claude.ai or another app once in the browser, or give an agent its key."
+msgstr "Gib claude.ai oder eine andere App einmal im Browser frei, oder gib einem Agenten seinen Schlüssel."
+
+msgid "Approved apps"
+msgstr "Freigegebene Apps"
+
+msgid "Approved."
+msgstr "Bestätigt."
+
+msgid "Apps you approved in the browser (for example claude.ai) that can access your graph via the MCP endpoint. Revoking ends their access and refresh tokens for your account at once."
+msgstr "Apps, die du im Browser freigegeben hast (zum Beispiel claude.ai) und die per MCP-Endpunkt auf deinen Graphen zugreifen. Widerrufen beendet ihre Zugriffs- und Refresh-Tokens für dein Konto sofort."
+
+msgid "Archived"
+msgstr "Archiviert"
+
+msgid "Are you sure?"
+msgstr "Bist du sicher?"
+
+#, python-format
+msgid "As agent %(name)s"
+msgstr "Als Agent %(name)s"
+
+msgid "As me"
+msgstr "Als ich"
+
+msgid "As of"
+msgstr "Stand"
+
+#, python-format
+msgid "As of: %(when)s"
+msgstr "Stand: %(when)s"
+
+#, python-format
+msgid "As of: %(when)s (fixed date)"
+msgstr "Stand: %(when)s (fester Zeitpunkt)"
+
+msgid "As of: now"
+msgstr "Stand: jetzt"
+
+msgid "Assign"
+msgstr "Zuordnen"
+
+msgid "Assignment"
+msgstr "Zuordnung"
+
+msgid "Assignment failed — please try again."
+msgstr "Zuordnung fehlgeschlagen — bitte erneut versuchen."
+
+msgid "At least one active admin must remain."
+msgstr "Mindestens ein aktiver Admin muss bleiben."
+
+msgid "Attributes"
+msgstr "Attribute"
+
+msgid "Audit"
+msgstr "Audit"
+
+msgid "Auth log"
+msgstr "Anmelde-Log"
+
+msgid "Authorised"
+msgstr "Freigegeben"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "Back to Pulse"
+msgstr "Zurück zum Puls"
+
+msgid "Backup"
+msgstr "Backup"
+
+msgid "Between projects"
+msgstr "Zwischen Projekten"
+
+msgid "Blocked"
+msgstr "Blockiert"
+
+msgid "Board"
+msgstr "Board"
+
+msgid "Body"
+msgstr "Body"
+
+msgid "Both are shown, as before."
+msgstr "Beides wird angezeigt, wie bisher."
+
+msgid "Both in the graph ↗"
+msgstr "Beide im Graph ↗"
+
+msgid "Branches"
+msgstr "Branches"
+
+msgid "Browser, page layout"
+msgstr "Browser, Seitenlayout"
+
+msgid "By"
+msgstr "Von"
+
+msgid "By the curator"
+msgstr "Vom Kurator"
+
+msgid "By whom · When"
+msgstr "Von wem · Wann"
+
+msgid "CLAUDE.md for Claude Code, AGENTS.md for Codex and others."
+msgstr "CLAUDE.md für Claude Code, AGENTS.md für Codex und andere."
+
+#, python-format
+msgid "Call: <code>Authorization: Bearer %(secret)s</code> to <code>%(url)s</code> (JSON body with <code>title</code>, optional <code>kind</code>, <code>body</code>, <code>properties</code>, <code>edges</code>; the context is fixed by the source)."
+msgstr "Aufruf: <code>Authorization: Bearer %(secret)s</code> an <code>%(url)s</code> (JSON-Body mit <code>title</code>, optional <code>kind</code>, <code>body</code>, <code>properties</code>, <code>edges</code>; der Kontext ist quellengebunden)."
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Cannot remove your last passkey."
+msgstr "Deinen letzten Passkey kannst du nicht entfernen."
+
+msgid "Cannot revoke your last active token."
+msgstr "Deinen letzten aktiven Token kannst du nicht widerrufen."
+
+msgid "Caps every token of this person and of their agents."
+msgstr "Begrenzt jeden Token dieser Person und ihrer Agenten."
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Change"
+msgstr "Ändern"
+
+msgid "Change owner"
+msgstr "Besitzer ändern"
+
+msgid "Changes only the display. Events keep the account's ID; the old and new value are kept in the auth log."
+msgstr "Ändert nur die Anzeige. Ereignisse behalten die ID des Kontos; alter und neuer Wert stehen im Anmelde-Log."
+
+msgid "Choose a sign-in method."
+msgstr "Wähle eine Anmeldeart."
+
+msgid "Choose contexts within the agent's current rights."
+msgstr "Wähle Kontexte innerhalb der bisherigen Rechte des Agenten."
+
+msgid "Choose contexts within your own ceiling."
+msgstr "Wähle Kontexte innerhalb deiner eigenen Rechtegrenze."
+
+msgid "Choose kinds within the agent's current rights."
+msgstr "Wähle Kinds innerhalb der bisherigen Rechte des Agenten."
+
+msgid "Choose kinds within your own ceiling."
+msgstr "Wähle Kinds innerhalb deiner eigenen Rechtegrenze."
+
+msgid "Choose the state date"
+msgstr "Stand-Datum wählen"
+
+msgid "Claude Code (CLI):"
+msgstr "Claude Code (CLI):"
+
+#, python-format
+msgid "Claude web (claude.ai): Settings → Connectors → Add custom connector → <code>%(url)s</code> (OAuth — no token needed)."
+msgstr "Claude im Web (claude.ai): Settings → Connectors → Add custom connector → <code>%(url)s</code> (OAuth — kein Token nötig)."
+
+msgid "Clear search"
+msgstr "Suche leeren"
+
+msgid "Click a node for details."
+msgstr "Knoten anklicken für Details."
+
+msgid "Client"
+msgstr "App"
+
+msgid "Client not found."
+msgstr "App nicht gefunden."
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Close selection"
+msgstr "Auswahl schließen"
+
+msgid "Closed"
+msgstr "Abgeschlossen"
+
+msgid "Closed by"
+msgstr "Abgeschlossen von"
+
+msgid "Closed on"
+msgstr "Abgeschlossen am"
+
+msgid "Coding agents (CLAUDE.md / AGENTS.md)"
+msgstr "Coding-Agenten (CLAUDE.md / AGENTS.md)"
+
+msgid "Commit"
+msgstr "Commit"
+
+msgid "Commits and pull requests from connected repositories land in the graph."
+msgstr "Commits und Pull Requests aus verbundenen Repositories landen im Graphen."
+
+msgid "Commits pushed"
+msgstr "Commits gepusht"
+
+msgid "Confidence"
+msgstr "Konfidenz"
+
+msgid "Configuration error"
+msgstr "Konfigurationsfehler"
+
+msgid "Confirm with your passkey…"
+msgstr "Mit deinem Passkey bestätigen…"
+
+msgid "Connect an app"
+msgstr "App verbinden"
+
+#, python-format
+msgid "Connect it as an MCP server at <code>%(url)s</code>:"
+msgstr "Verbinde ihn als MCP-Server unter <code>%(url)s</code>:"
+
+msgid "Connected"
+msgstr "Verbunden"
+
+msgid "Connection preview"
+msgstr "Verbindungs-Vorschau"
+
+msgid "Connection removed."
+msgstr "Verbindung gelöst."
+
+msgid "Connections"
+msgstr "Verbindungen"
+
+#, python-format
+msgid "Connections (%(n)s)"
+msgstr "Verbindungen (%(n)s)"
+
+msgid "Content by type"
+msgstr "Inhalt nach Art"
+
+msgid "Context"
+msgstr "Kontext"
+
+#, python-format
+msgid "Context %(name)s"
+msgstr "Kontext %(name)s"
+
+msgid "Contexts (none = all you may use)"
+msgstr "Kontexte (keiner = alle, die du nutzen darfst)"
+
+msgid "Contexts (none = all)"
+msgstr "Kontexte (keiner = alle)"
+
+msgid "Contexts (none = no limit)"
+msgstr "Kontexte (keiner = keine Grenze)"
+
+msgid "Contexts (none = unchanged)"
+msgstr "Kontexte (keiner = unverändert)"
+
+msgid "Continue"
+msgstr "Weiter"
+
+msgid "Copied"
+msgstr "Kopiert"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Copy code to the clipboard"
+msgstr "Code in die Zwischenablage kopieren"
+
+msgid "Copy diagnostics"
+msgstr "Diagnose kopieren"
+
+#, python-format
+msgid "Could not apply: %(error)s"
+msgstr "Nicht angewendet: %(error)s"
+
+msgid "Could not start passkey registration — reload and try again."
+msgstr "Passkey-Registrierung konnte nicht starten — neu laden und erneut versuchen."
+
+msgid "Could not start passkey registration."
+msgstr "Passkey-Registrierung konnte nicht starten."
+
+msgid "Could not start sign-in."
+msgstr "Anmeldung konnte nicht starten."
+
+msgid "Could not start the registration."
+msgstr "Registrierung konnte nicht starten."
+
+msgid "Create GitHub app"
+msgstr "GitHub-App anlegen"
+
+msgid "Create a generic source"
+msgstr "Generische Quelle anlegen"
+
+msgid "Create a script key"
+msgstr "Einen Skript-Schlüssel anlegen"
+
+msgid "Create a user"
+msgstr "Nutzer anlegen"
+
+msgid "Create agent"
+msgstr "Agent anlegen"
+
+msgid "Create an agent"
+msgstr "Agent anlegen"
+
+msgid "Create an emergency sign-in token"
+msgstr "Notfall-Anmelde-Token anlegen"
+
+msgid "Create script key"
+msgstr "Skript-Schlüssel anlegen"
+
+msgid "Create sign-in token"
+msgstr "Anmelde-Token anlegen"
+
+msgid "Create source"
+msgstr "Quelle anlegen"
+
+msgid "Create user"
+msgstr "Nutzer anlegen"
+
+msgid "Create your first agent"
+msgstr "Ersten Agenten anlegen"
+
+msgid "Create, update, link &amp; archive entities"
+msgstr "Entitäten anlegen, ändern, verknüpfen &amp; archivieren"
+
+msgid "Created"
+msgstr "Angelegt"
+
+msgid "Created by"
+msgstr "Ersteller"
+
+msgid "Creates a weak “mentions” connection; reversible at any time."
+msgstr "Erzeugt eine schwache ,mentions'-Verbindung — jederzeit umkehrbar."
+
+msgid "Creating the app on GitHub was cancelled."
+msgstr "Anlegen bei GitHub abgebrochen."
+
+msgid "Creating the share link failed."
+msgstr "Erstellen des Links fehlgeschlagen."
+
+msgid "Credential"
+msgstr "Zugang"
+
+msgid "Curator"
+msgstr "Kurator"
+
+#, python-format
+msgid "Curator: %(n)s open"
+msgstr "Kurator: %(n)s offen"
+
+msgid "Database"
+msgstr "Datenbank"
+
+msgid "Days (blank = unlimited)"
+msgstr "Tage (leer = unbegrenzt)"
+
+msgid "Deactivate"
+msgstr "Deaktivieren"
+
+#, python-format
+msgid "Deactivate %(name)s for good? Its token stops working now."
+msgstr "%(name)s endgültig deaktivieren? Sein Token gilt ab sofort nicht mehr."
+
+#, python-format
+msgid "Deactivate %(name)s?"
+msgstr "%(name)s deaktivieren?"
+
+msgid "Deadline"
+msgstr "Frist"
+
+msgid "Decision date"
+msgstr "Entscheidungsdatum"
+
+msgid "Decisions"
+msgstr "Entscheidungen"
+
+msgid "Deprecated"
+msgstr "Veraltet"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Detail"
+msgstr "Detail"
+
+msgid "Details about the system are shown to admins."
+msgstr "Details zum System sehen Admins."
+
+msgid "Device"
+msgstr "Gerät"
+
+msgid "Devices that are signed in to this website. Sign out any of them except the current one (use “Sign out” in the menu for this device)."
+msgstr "Geräte, die auf dieser Website angemeldet sind. Du kannst jedes außer dem aktuellen abmelden (für dieses Gerät „Abmelden“ im Menü)."
+
+msgid "Diagnostics (JSON)"
+msgstr "Diagnose (JSON)"
+
+msgid "Disconnect"
+msgstr "Lösen"
+
+msgid "Document type"
+msgstr "Dokumenttyp"
+
+msgid "Done"
+msgstr "Erledigt"
+
+msgid "Done · awaiting review"
+msgstr "Erledigt · wartet auf Review"
+
+msgid "Done — opening ocellio…"
+msgstr "Fertig — ocellio öffnet sich…"
+
+msgid "Edge explorer"
+msgstr "Kanten-Explorer"
+
+msgid "Edge explorer ↗"
+msgstr "Kanten-Explorer ↗"
+
+msgid "Edges"
+msgstr "Kanten"
+
+msgid "Effort"
+msgstr "Aufwand"
+
+msgid "Ego depth"
+msgstr "Ego-Tiefe"
+
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Embeddings"
+msgstr "Embeddings"
+
+msgid "Emergency sign-in with the admin token"
+msgstr "Notfall-Anmeldung mit dem Admin-Token"
+
+msgid "Entities"
+msgstr "Entitäten"
+
+msgid "Entity not found"
+msgstr "Entität nicht gefunden"
+
+msgid "Entries"
+msgstr "Einträge"
+
+msgid "Entry"
+msgstr "Entität"
+
+msgid "Establish type"
+msgstr "Art etablieren"
+
+msgid "Event"
+msgstr "Ereignis"
+
+msgid "Events"
+msgstr "Ereignisse"
+
+msgid "Every change in the graph: who changed what, and when."
+msgstr "Jede Änderung im Graphen: wer was wann geändert hat."
+
+msgid "Every later sign-in: <strong>Sign in with passkey</strong> on the login page. Once a passkey exists, this setup page closes for good and the setup code stops working."
+msgstr "Jede spätere Anmeldung: <strong>Mit Passkey anmelden</strong> auf der Anmeldeseite. Sobald ein Passkey existiert, schließt sich diese Einrichtungsseite endgültig und der Setup-Code gilt nicht mehr."
+
+msgid "Expired / revoked"
+msgstr "Abgelaufen / widerrufen"
+
+msgid "Expires"
+msgstr "Läuft ab"
+
+msgid "Expires (days)"
+msgstr "Läuft ab (Tage)"
+
+msgid "Expires in days (blank = never)"
+msgstr "Läuft ab in Tagen (leer = nie)"
+
+#, python-format
+msgid "Expires: %(when)s"
+msgstr "Läuft ab: %(when)s"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Filter by type"
+msgstr "Nach Art filtern"
+
+msgid "Filter connections"
+msgstr "Verbindungen filtern"
+
+msgid "Filter edges"
+msgstr "Kanten filtern"
+
+msgid "Filter events"
+msgstr "Ereignisse filtern"
+
+msgid "Filter events…"
+msgstr "Ereignisse filtern…"
+
+msgid "Filter ↓"
+msgstr "Filtern ↓"
+
+msgid "First-time setup"
+msgstr "Ersteinrichtung"
+
+msgid "Fixed date"
+msgstr "Fester Stand"
+
+msgid "From"
+msgstr "Von"
+
+msgid "Full system prompt"
+msgstr "Voller Systemprompt"
+
+msgid "Generic source created — copy the token now, it is shown only once."
+msgstr "Generic-Quelle angelegt — Token jetzt kopieren, er wird nur einmal angezeigt."
+
+msgid "Generic webhook sources: each source gets a <code>whk_…</code> bearer token for <code>POST /hooks/generic</code>. The token is shown exactly once when you create the source and is stored only as a hash. GitHub repos are no longer connected here but through the <a href=\"/integrations/github\">GitHub app</a>."
+msgstr "Generische Webhook-Quellen: je Quelle ein <code>whk_…</code>-Bearer-Token für <code>POST /hooks/generic</code>. Der Token wird beim Anlegen genau einmal angezeigt und nur als Hash gespeichert. GitHub-Repos verbindest du nicht mehr hier, sondern über die <a href=\"/integrations/github\">GitHub-App</a>."
+
+msgid "Git branch"
+msgstr "Git-Branch"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "GitHub app missing"
+msgstr "GitHub-App fehlt"
+
+msgid "GitHub app removed."
+msgstr "GitHub-App entfernt."
+
+#, python-format
+msgid "GitHub app “%(name)s” created — now install it on your accounts."
+msgstr "GitHub-App „%(name)s“ angelegt — jetzt auf deinen Konten installieren."
+
+msgid "GitHub could not be reached — please try again later."
+msgstr "GitHub war nicht erreichbar — bitte später erneut versuchen."
+
+msgid "GitHub repo"
+msgstr "GitHub-Repo"
+
+msgid "GitHub sent an unexpected response — please create the app again."
+msgstr "GitHub hat eine unerwartete Antwort geliefert — bitte die App erneut anlegen."
+
+msgid "GitHub sources are created through the GitHub app: /integrations/github"
+msgstr "GitHub-Quellen werden über die GitHub-App angelegt: /integrations/github"
+
+msgid "GitHub ⚠ quiet"
+msgstr "GitHub ⚠ still"
+
+#, python-format
+msgid "GitHub ⚠ quiet for %(num)s day"
+msgid_plural "GitHub ⚠ quiet for %(num)s days"
+msgstr[0] "GitHub ⚠ seit %(num)s Tag still"
+msgstr[1] "GitHub ⚠ seit %(num)s Tagen still"
+
+msgid "GitHub ✓ · waiting for the first push"
+msgstr "GitHub ✓ · wartet auf ersten Push"
+
+msgid "Give your agents the ocellio prompt"
+msgstr "Gib deinen Agenten den ocellio-Prompt"
+
+msgid "Graph"
+msgstr "Graph"
+
+msgid "Graph as of a date"
+msgstr "Graph mit Stand"
+
+msgid "Health"
+msgstr "Zustand"
+
+msgid "Health endpoint"
+msgstr "Health-Endpunkt"
+
+msgid "Help"
+msgstr "Hilfe"
+
+msgid "History"
+msgstr "Verlauf"
+
+msgid "History of this entry"
+msgstr "Verlauf dieser Entität"
+
+msgid "History of this project"
+msgstr "Verlauf dieses Projekts"
+
+msgid "How the login page greets your account. Agents and apps are not affected."
+msgstr "Wie die Anmeldeseite dein Konto empfängt. Agenten und Apps sind nicht betroffen."
+
+msgid "How you get in: passkeys on your devices, sign-in tokens and the devices that are signed in."
+msgstr "Wie du hineinkommst: Passkeys auf deinen Geräten, Anmelde-Tokens und die Geräte, die angemeldet sind."
+
+#, python-format
+msgid "I started this connection myself and trust %(host)s."
+msgstr "Ich habe die Verbindung selbst gestartet und vertraue %(host)s."
+
+msgid "I understand: if I lose this passkey, only an admin can let me in again."
+msgstr "Verstanden: Verliere ich diesen Passkey, kann mich nur ein Admin wieder hereinlassen."
+
+msgid "Identity issuer"
+msgstr "Identity-Issuer"
+
+msgid "In progress"
+msgstr "In Arbeit"
+
+msgid "In the full graph"
+msgstr "Im Voll-Graph"
+
+msgid "In the full graph ↗"
+msgstr "Im Voll-Graph ↗"
+
+msgid "Inactive"
+msgstr "Inaktiv"
+
+msgid "Incoming"
+msgstr "Eingehend"
+
+msgid "Install"
+msgstr "Installieren"
+
+msgid "Install on another account"
+msgstr "Auf weiterem Konto installieren"
+
+msgid "Install the GitHub app"
+msgstr "GitHub-App installieren"
+
+#, python-format
+msgid "Install the GitHub app for %(owner)s"
+msgstr "GitHub-App für %(owner)s installieren"
+
+msgid "Installations"
+msgstr "Installationen"
+
+msgid "Integrations"
+msgstr "Integrationen"
+
+msgid "Invalid CSRF token. Reload the page and try again."
+msgstr "Ungültiger CSRF-Token. Lade die Seite neu und versuche es noch einmal."
+
+msgid "Invalid bulk action."
+msgstr "Ungültige Bulk-Aktion."
+
+msgid "Invalid email address."
+msgstr "Ungültige E-Mail-Adresse."
+
+msgid "Invalid expiry."
+msgstr "Ungültige Laufzeit."
+
+msgid "Invalid permission."
+msgstr "Ungültiges Recht."
+
+msgid "Invalid repo."
+msgstr "Ungültiges Repo."
+
+msgid "Invalid role."
+msgstr "Ungültige Rolle."
+
+msgid "Invalid scope: empty context/kind value."
+msgstr "Ungültiger Umfang: leerer Kontext- oder Kind-Wert."
+
+msgid "Invalid scope: empty value."
+msgstr "Ungültiger Umfang: leerer Wert."
+
+msgid "Invalid share link."
+msgstr "Ungültiger Link."
+
+msgid "Invalid token lifetime."
+msgstr "Ungültige Token-Laufzeit."
+
+msgid "Key figures"
+msgstr "Kennzahlen"
+
+msgid "Kinds"
+msgstr "Arten"
+
+msgid "Kinds (none = all you may use)"
+msgstr "Kinds (keiner = alle, die du nutzen darfst)"
+
+msgid "Kinds (none = all)"
+msgstr "Kinds (keiner = alle)"
+
+msgid "Kinds (none = no limit)"
+msgstr "Kinds (keiner = keine Grenze)"
+
+msgid "Kinds (none = unchanged)"
+msgstr "Kinds (keiner = unverändert)"
+
+msgid "Knowledge"
+msgstr "Wissen"
+
+msgid "Knowledge graph"
+msgstr "Wissensgraph"
+
+msgid "Known AI app"
+msgstr "Bekannte KI-App"
+
+msgid "Label"
+msgstr "Bezeichnung"
+
+msgid "Labels"
+msgstr "Beschriftungen"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Last 14 days"
+msgstr "Letzte 14 Tage"
+
+msgid "Last access"
+msgstr "Letzter Zugriff"
+
+msgid "Last active"
+msgstr "Zuletzt aktiv"
+
+msgid "Last push"
+msgstr "Letzter Push"
+
+#, python-format
+msgid "Last push %(when)s"
+msgstr "Letzter Push %(when)s"
+
+msgid "Last used"
+msgstr "Zuletzt benutzt"
+
+msgid "Latest"
+msgstr "Zuletzt"
+
+msgid "Layers"
+msgstr "Ebenen"
+
+msgid "Legend"
+msgstr "Legende"
+
+msgid "Length"
+msgstr "Länge"
+
+msgid "License"
+msgstr "Lizenz"
+
+msgid "Lifetime in days"
+msgstr "Laufzeit in Tagen"
+
+#, python-format
+msgid "Limit reached: at most %(n)s active sources."
+msgstr "Limit erreicht: maximal %(n)s aktive Quellen."
+
+msgid "Link"
+msgstr "Verknüpfen"
+
+msgid "Linked"
+msgstr "Verknüpft"
+
+msgid "Links between projects"
+msgstr "Verbindungen zwischen Projekten"
+
+msgid "Links to other projects"
+msgstr "Verbindungen zu anderen Projekten"
+
+msgid "Load the last 14 days"
+msgstr "Letzte 14 Tage laden"
+
+msgid "Loading the passkey challenge…"
+msgstr "Passkey-Abfrage wird geladen…"
+
+msgid "Loading…"
+msgstr "Lädt…"
+
+msgid "Logs"
+msgstr "Logs"
+
+msgid "MCP endpoint"
+msgstr "MCP-Endpunkt"
+
+msgid "Mail"
+msgstr "Mail"
+
+#, python-format
+msgid "Make %(name)s admin?"
+msgstr "%(name)s zum Admin machen?"
+
+msgid "Make admin"
+msgstr "Zum Admin machen"
+
+msgid "Make user"
+msgstr "Zum Nutzer machen"
+
+msgid "Makes an observed type official; changes only the registry, no entries."
+msgstr "Macht eine beobachtete Art offiziell — ändert nur die Registry, keine Einträge."
+
+msgid "Maximum of 3 passkeys reached."
+msgstr "Maximal 3 Passkeys sind erreicht."
+
+msgid "Member"
+msgstr "Mitglied"
+
+msgid "Members"
+msgstr "Mitglieder"
+
+#, python-format
+msgid "Mentioned in (%(n)s)"
+msgstr "Erwähnt in (%(n)s)"
+
+msgid "Merge"
+msgstr "Zusammenführen"
+
+msgid "Merged"
+msgstr "Merge"
+
+msgid "Merges"
+msgstr "Merges"
+
+msgid "Migrations"
+msgstr "Migrationen"
+
+msgid "Milestone"
+msgstr "Meilenstein"
+
+#, python-format
+msgid "Move %(name)s to another owner?"
+msgstr "%(name)s einem anderen Besitzer zuordnen?"
+
+msgid "My agents"
+msgstr "Meine Agenten"
+
+msgid "NEW"
+msgstr "NEU"
+
+msgid "NEW since your visit"
+msgstr "NEU seit dir"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Name and a valid permission are required."
+msgstr "Name und ein gültiges Recht sind Pflicht."
+
+msgid "Name and email"
+msgstr "Name und E-Mail-Adresse"
+
+msgid "Name is required."
+msgstr "Name ist Pflicht."
+
+msgid "Name: 1–64 letters, digits, space, dot, dash or underscore."
+msgstr "Name: 1–64 Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich oder Unterstrich."
+
+msgid "Narrow rights"
+msgstr "Rechte enger stellen"
+
+msgid "Navigation trail"
+msgstr "Navigationsverlauf"
+
+msgid "Needs attention"
+msgstr "Braucht Aufmerksamkeit"
+
+msgid "Neighborhood"
+msgstr "Nachbarschaft"
+
+msgid "Neighborhood graph"
+msgstr "Nachbarschafts-Graph"
+
+msgid "Neighborhood only"
+msgstr "Nur Nachbarschaft"
+
+#, python-format
+msgid "New %(since)s"
+msgstr "Neu %(since)s"
+
+#, python-format
+msgid "New & changed since %(when)s · by project"
+msgstr "Neu & geändert seit %(when)s · nach Projekt"
+
+msgid "New agent token — the old one no longer works. Copy it now, it is shown only once."
+msgstr "Neuer Agent-Token — der alte gilt nicht mehr. Kopiere ihn jetzt, er wird nur einmal angezeigt."
+
+msgid "New and changed"
+msgstr "Neu und geändert"
+
+msgid "New entities"
+msgstr "Neue Entitäten"
+
+msgid "New owner"
+msgstr "Neuer Besitzer"
+
+msgid "New since you"
+msgstr "Neu seit dir"
+
+msgid "New since your last visit"
+msgstr "Neu seit deinem letzten Besuch"
+
+msgid "Newest"
+msgstr "Neueste"
+
+msgid "Next step"
+msgstr "Nächster Schritt"
+
+msgid "Next ›"
+msgstr "Weiter ›"
+
+msgid "Next →"
+msgstr "Weiter →"
+
+msgid "No"
+msgstr "Nein"
+
+msgid "No GitHub app yet."
+msgstr "Keine GitHub-App vorhanden."
+
+msgid "No active grant for that client."
+msgstr "Diese App hat keinen aktiven Zugriff."
+
+msgid "No active sessions."
+msgstr "Keine angemeldeten Geräte."
+
+msgid "No active shared links."
+msgstr "Keine aktiven geteilten Links."
+
+msgid "No active sign-in tokens."
+msgstr "Keine aktiven Anmelde-Tokens."
+
+msgid "No activity in the last 14 days."
+msgstr "Keine Aktivität in den letzten 14 Tagen."
+
+#, python-format
+msgid "No activity of its own in the last 14 days — %(num)s new connection from outside, see"
+msgid_plural "No activity of its own in the last 14 days — %(num)s new connections from outside, see"
+msgstr[0] "Keine eigene Aktivität in den letzten 14 Tagen — %(num)s neue Verbindung von außen, siehe"
+msgstr[1] "Keine eigene Aktivität in den letzten 14 Tagen — %(num)s neue Verbindungen von außen, siehe"
+
+msgid "No activity yet. Connect an agent under <a href=\"/settings/agents\">Agents</a>; everything it does in the graph shows up here."
+msgstr "Noch keine Aktivität. Verbinde einen Agenten unter <a href=\"/settings/agents\">Agenten</a>; alles, was er im Graphen tut, erscheint hier."
+
+msgid "No agents yet."
+msgstr "Noch keine Agenten."
+
+msgid "No agents."
+msgstr "Keine Agenten."
+
+msgid "No auth events match this filter."
+msgstr "Keine Anmelde-Ereignisse passen zu diesem Filter."
+
+msgid "No authorised OAuth clients. Connect one (e.g. claude.ai) via the MCP endpoint."
+msgstr "Noch keine freigegebenen Apps. Verbinde eine (zum Beispiel claude.ai) über den MCP-Endpunkt."
+
+msgid "No body."
+msgstr "Kein Body."
+
+msgid "No connections to other projects."
+msgstr "Keine Verbindungen zu anderen Projekten."
+
+msgid "No connections yet."
+msgstr "Noch keine Verbindungen."
+
+msgid "No content yet."
+msgstr "Noch kein Inhalt."
+
+#, python-format
+msgid "No edges for “%(l)s”."
+msgstr "Keine Kanten für „%(l)s“."
+
+msgid "No edges in this project."
+msgstr "Keine Kanten in diesem Projekt."
+
+msgid "No entities in the graph."
+msgstr "Keine Entitäten im Graphen."
+
+#, python-format
+msgid "No entities in this view (%(why)s)."
+msgstr "Keine Entitäten in dieser Ansicht (%(why)s)."
+
+msgid "No entries"
+msgstr "Keine Einträge"
+
+#, python-format
+msgid "No events for actor “%(a)s” in this history."
+msgstr "Keine Ereignisse für Akteur „%(a)s“ in diesem Verlauf."
+
+#, python-format
+msgid "No events for type “%(t)s” and actor “%(a)s” in this history."
+msgstr "Keine Ereignisse für Typ „%(t)s“ und Akteur „%(a)s“ in diesem Verlauf."
+
+#, python-format
+msgid "No events for type “%(t)s” in this history."
+msgstr "Keine Ereignisse für Typ „%(t)s“ in diesem Verlauf."
+
+#, python-format
+msgid "No events for “%(q)s”."
+msgstr "Keine Ereignisse zu „%(q)s“."
+
+msgid "No events match this filter."
+msgstr "Keine Ereignisse passen zu diesem Filter."
+
+msgid "No expired or revoked links."
+msgstr "Keine abgelaufenen oder widerrufenen Links."
+
+msgid "No incoming connections."
+msgstr "Keine eingehenden Verbindungen."
+
+msgid "No installation yet — see the owner checklist."
+msgstr "Noch keine Installation — siehe Owner-Checkliste."
+
+msgid "No knowledge in the graph yet. Entries are only created over MCP (<code>save_entity</code>): connect an agent under <a href=\"/settings/agents\">Agents</a> and get going through it."
+msgstr "Noch kein Wissen im Graphen. Einträge entstehen ausschließlich über MCP (<code>save_entity</code>): Verbinde einen Agenten unter <a href=\"/settings/agents\">Agenten</a> und leg über ihn los."
+
+msgid "No open proposals ✓. The curator reports when it finds something."
+msgstr "Keine offenen Vorschläge ✓ — der Kurator meldet sich, wenn er etwas findet."
+
+msgid "No passkeys yet."
+msgstr "Noch keine Passkeys."
+
+msgid "No project"
+msgstr "Ohne Projekt"
+
+msgid "No project assigned"
+msgstr "Kein Projekt zugeordnet"
+
+msgid "No project with a repo yet — owners show up here as soon as a project has a repo (MCP <code>connect_repo</code> or the assignment below)."
+msgstr "Noch kein Projekt mit Repo — Owner erscheinen hier, sobald ein Projekt ein Repo trägt (MCP <code>connect_repo</code> oder Zuordnung unten)."
+
+msgid "No projects yet. An agent creates them over MCP (kind=project)."
+msgstr "Noch keine Projekte. Ein Agent legt sie über MCP an (kind=project)."
+
+msgid "No recorded owner changes (created before AO3)."
+msgstr "Keine erfassten Besitzerwechsel (angelegt vor AO3)."
+
+msgid "No redeemed links yet."
+msgstr "Noch keine eingelösten Links."
+
+msgid "No repos known yet — GitHub fills the list after the installation."
+msgstr "Noch keine Repos bekannt — nach der Installation füllt GitHub die Liste."
+
+#, python-format
+msgid "No results for “%(q)s”"
+msgstr "Keine Treffer für „%(q)s“"
+
+msgid "No shared links yet. You start sharing from an entry: the “Share” button on its page (needs a passkey confirmation)."
+msgstr "Noch keine geteilten Links. Teilen startest du von einer Entität aus: Knopf „Teilen“ auf der Detailseite (Passkey-Bestätigung nötig)."
+
+msgid "No sources yet."
+msgstr "Noch keine Quellen."
+
+msgid "No status"
+msgstr "Ohne Status"
+
+msgid "No tasks"
+msgstr "Keine Tasks"
+
+msgid "No tasks in this project yet. An agent creates them over MCP (kind=task, part_of this project)."
+msgstr "Noch keine Tasks in diesem Projekt. Ein Agent legt sie über MCP an (kind=task, part_of dieses Projekt)."
+
+msgid "No tokens without an agent."
+msgstr "Keine Tokens ohne Agent."
+
+msgid "No unassigned pushes in the last 7 days."
+msgstr "Keine nicht zugeordneten Pushes in den letzten 7 Tagen."
+
+msgid "No visible connections at this point in time."
+msgstr "Zu diesem Stand keine sichtbaren Verbindungen."
+
+msgid "Not set up"
+msgstr "Nicht eingerichtet"
+
+msgid "Nothing changed."
+msgstr "Nichts geändert."
+
+msgid "Nothing has moved in the last 14 days."
+msgstr "In den letzten 14 Tagen hat sich nichts bewegt."
+
+msgid "Nothing has moved since your last visit."
+msgstr "Seit deinem letzten Besuch hat sich nichts bewegt."
+
+msgid "Nothing new in this history since your last visit."
+msgstr "Seit deinem letzten Besuch nichts Neues in diesem Verlauf."
+
+msgid "Nothing to review."
+msgstr "Nichts zu prüfen."
+
+msgid "Numbers"
+msgstr "Zahlen"
+
+msgid "OCELLIO_WEBHOOK_ENC_KEY is missing or invalid — set the key, restart, then create the app again."
+msgstr "OCELLIO_WEBHOOK_ENC_KEY fehlt oder ist ungültig — Key setzen, neu starten, dann die App erneut anlegen."
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Older days hidden."
+msgstr "Ältere Tage ausgeblendet."
+
+msgid "Oldest"
+msgstr "Älteste"
+
+msgid "On"
+msgstr "An"
+
+msgid "On GitHub, <strong>Create GitHub App</strong> is all it takes — you come back here automatically."
+msgstr "Bei GitHub genügt <strong>Create GitHub App</strong> — du landest automatisch wieder hier."
+
+msgid "One-time read link; needs a step-up passkey."
+msgstr "Einmaliger Lese-Link, Step-up-Passkey erforderlich."
+
+msgid "One-time setup for the first admin account. What happens:"
+msgstr "Einmalige Einrichtung des ersten Admin-Kontos. Das passiert:"
+
+msgid "One-time use. Three variants for humans, LLMs and the command line — all share the same token, only the format differs."
+msgstr "Einmal nutzbar. Drei Varianten für Menschen, LLMs und die Kommandozeile — alle mit demselben Token, nur das Format unterscheidet sich."
+
+msgid "Only after a rotation or a lost key: create a new webhook secret for the app on GitHub and paste it here. It is stored encrypted."
+msgstr "Nur bei Rotation oder Key-Verlust: bei GitHub unter der App ein neues Webhook-Secret erzeugen und hier einfügen. Es wird verschlüsselt gespeichert."
+
+msgid "Only agents have an owner."
+msgstr "Nur Agenten haben einen Besitzer."
+
+msgid "Only an active person can own agents."
+msgstr "Nur eine aktive Person kann Agenten besitzen."
+
+msgid "Only menus, buttons and messages change. Your entries stay in the language they were written in. Without a choice, ocellio uses English."
+msgstr "Nur Menüs, Schaltflächen und Meldungen wechseln. Deine Einträge bleiben in der Sprache, in der sie geschrieben wurden. Ohne Wahl nutzt ocellio Englisch."
+
+msgid "Only proposals in the project"
+msgstr "Nur Vorschläge im Projekt"
+
+msgid "Open"
+msgstr "Öffnen"
+
+#, python-format
+msgid "Open %(t)s"
+msgstr "%(t)s öffnen"
+
+msgid "Open agent prompts"
+msgstr "Agent-Prompts öffnen"
+
+msgid "Open as page"
+msgstr "Als Seite öffnen"
+
+msgid "Open board →"
+msgstr "Board öffnen →"
+
+msgid "Open edge explorer →"
+msgstr "Kanten-Explorer öffnen →"
+
+msgid "Open in Knowledge →"
+msgstr "Im Wissen öffnen →"
+
+msgid "Open in the full graph"
+msgstr "Im Voll-Graph öffnen"
+
+msgid "Open in the graph at this point in time"
+msgstr "Im Graphen zu diesem Zeitpunkt öffnen"
+
+#, python-format
+msgid "Open project %(title)s"
+msgstr "Projekt %(title)s öffnen"
+
+msgid "Open review →"
+msgstr "Vorschläge prüfen →"
+
+msgid "Open →"
+msgstr "Öffnen →"
+
+msgid "Other projects"
+msgstr "Andere Projekte"
+
+msgid "Other tools send events to ocellio through their own address."
+msgstr "Andere Tools schicken Ereignisse über eine eigene Adresse an ocellio."
+
+msgid "Outcome"
+msgstr "Ergebnis"
+
+msgid "Overview"
+msgstr "Übersicht"
+
+msgid "Owner"
+msgstr "Besitzer"
+
+msgid "Owner changed."
+msgstr "Besitzer geändert."
+
+msgid "Owner checklist"
+msgstr "Owner-Checkliste"
+
+#, python-format
+msgid "Page %(n)s of %(total)s"
+msgstr "Seite %(n)s von %(total)s"
+
+msgid "Pages"
+msgstr "Seiten"
+
+msgid "Passkey first (recommended)"
+msgstr "Passkey zuerst (empfohlen)"
+
+#, python-format
+msgid "Passkey for %(name)s"
+msgstr "Passkey für %(name)s"
+
+msgid "Passkey not found."
+msgstr "Passkey nicht gefunden."
+
+msgid "Passkey only"
+msgstr "Nur Passkey"
+
+msgid "Passkey or token"
+msgstr "Passkey oder Token"
+
+msgid "Passkey registered. Your new token:"
+msgstr "Passkey registriert. Dein neuer Token:"
+
+msgid "Passkey registration failed."
+msgstr "Passkey-Registrierung fehlgeschlagen."
+
+msgid "Passkey removed."
+msgstr "Passkey entfernt."
+
+msgid "Passkeys"
+msgstr "Passkeys"
+
+msgid "Paste webhook secret"
+msgstr "Webhook-Secret einfügen"
+
+msgid "Pause time travel"
+msgstr "Zeitreise anhalten"
+
+msgid "Peek ▸"
+msgstr "Peek ▸"
+
+msgid "Permission"
+msgstr "Recht"
+
+msgid "Personal second brain"
+msgstr "Persönliches Second Brain"
+
+msgid "Personal token or admin token"
+msgstr "Persönlicher Token oder Admin-Token"
+
+msgid "Personal tokens (<code>pt_…</code>) for scripts and tools that talk to the MCP endpoint directly. Usually an agent is the better choice: it shows up under its own name. Only the hash is stored; the plaintext is shown once when you create it."
+msgstr "Persönliche Tokens (<code>pt_…</code>) für Skripte und Werkzeuge, die direkt mit dem MCP-Endpunkt sprechen. Meist ist ein Agent die bessere Wahl: Er erscheint unter eigenem Namen. Gespeichert wird nur der Hash; den Klartext siehst du einmal beim Anlegen."
+
+msgid "Phase"
+msgstr "Phase"
+
+msgid "Play time travel"
+msgstr "Zeitreise abspielen"
+
+msgid "Please enter a token."
+msgstr "Bitte einen Token eingeben."
+
+msgid "Please paste the webhook secret."
+msgstr "Bitte das Webhook-Secret einfügen."
+
+msgid "Preview not available."
+msgstr "Vorschau nicht verfügbar."
+
+#, python-format
+msgid "Preview: %(title)s"
+msgstr "Vorschau: %(title)s"
+
+msgid "Priority"
+msgstr "Priorität"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Profile saved."
+msgstr "Profil gespeichert."
+
+msgid "Project"
+msgstr "Projekt"
+
+#, python-format
+msgid "Project for %(repo)s"
+msgstr "Projekt für %(repo)s"
+
+msgid "Project hulls"
+msgstr "Projekt-Hüllen"
+
+msgid "Project instructions"
+msgstr "Projekt-Anweisungen"
+
+msgid "Project not found or no longer active — nothing decided."
+msgstr "Projekt nicht gefunden oder nicht mehr aktiv — nichts entschieden."
+
+msgid "Project not found."
+msgstr "Projekt nicht gefunden."
+
+msgid "Project page →"
+msgstr "Projektseite →"
+
+msgid "Project →"
+msgstr "Projekt →"
+
+msgid "Project ↔ project"
+msgstr "Projekt ↔ Projekt"
+
+msgid "Projects"
+msgstr "Projekte"
+
+msgid "Projects by activity"
+msgstr "Projekte nach Bewegung"
+
+msgid "Projects · by activity"
+msgstr "Projekte · nach Bewegung"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Proposal not found or already decided."
+msgstr "Vorschlag nicht gefunden oder schon entschieden."
+
+msgid "Proposal not found."
+msgstr "Vorschlag nicht gefunden."
+
+msgid "Proposal rejected."
+msgstr "Vorschlag abgelehnt."
+
+msgid "Provenance"
+msgstr "Provenienz"
+
+#, python-format
+msgid "Provenance (%(n)s)"
+msgstr "Provenienz (%(n)s)"
+
+msgid "Public address"
+msgstr "Öffentliche Adresse"
+
+msgid "Pulse"
+msgstr "Puls"
+
+msgid "Pushes"
+msgstr "Pushes"
+
+msgid "Pushes from repos without a project — assigning sets <code>github_repo</code> on the project and adds these pushes there."
+msgstr "Pushes aus Repos ohne Projekt — Zuordnen setzt <code>github_repo</code> am Projekt und trägt diese Pushes dort nach."
+
+msgid "Quick filters:"
+msgstr "Schnellfilter:"
+
+msgid "Quiet nodes"
+msgstr "Ruhige Knoten"
+
+msgid "Read entities and the graph"
+msgstr "Entitäten und Graph lesen"
+
+msgid "Read next"
+msgstr "Zum Weiterlesen"
+
+msgid "Read-only links you created for people without an account."
+msgstr "Lese-Links, die du für Menschen ohne Konto angelegt hast."
+
+msgid "Reason"
+msgstr "Begründung"
+
+msgid "Recently changed"
+msgstr "Zuletzt geändert"
+
+msgid "Recently viewed"
+msgstr "Zuletzt angesehen"
+
+msgid "Redeemed"
+msgstr "Eingelöst"
+
+#, python-format
+msgid "Refs: %(n)s"
+msgstr "Refs: %(n)s"
+
+msgid "Register a new passkey"
+msgstr "Neuen Passkey registrieren"
+
+msgid "Register a passkey before your first sign-in. The passkey is bound to this device (Touch&nbsp;ID, Face&nbsp;ID, Windows&nbsp;Hello, YubiKey, …)."
+msgstr "Registriere vor der ersten Anmeldung einen Passkey. Er ist an dieses Gerät gebunden (Touch&nbsp;ID, Face&nbsp;ID, Windows&nbsp;Hello, YubiKey, …)."
+
+msgid "Register a passkey first: with “Passkey only” and no passkey you could not sign in."
+msgstr "Lege zuerst einen Passkey an: Mit „Nur Passkey“ und ohne Passkey könntest du dich nicht anmelden."
+
+msgid "Register a second one (another device) before you switch to “Passkey only”."
+msgstr "Lege einen zweiten an (anderes Gerät), bevor du auf „Nur Passkey“ wechselst."
+
+msgid "Register passkey now"
+msgstr "Passkey jetzt registrieren"
+
+msgid "Registration failed."
+msgstr "Registrierung fehlgeschlagen."
+
+msgid "Reject"
+msgstr "Ablehnen"
+
+#, python-format
+msgid "Reject all %(n)s"
+msgstr "Alle %(n)s ablehnen"
+
+msgid "Relation"
+msgstr "Relation"
+
+msgid "Relations"
+msgstr "Relationen"
+
+#, python-format
+msgid "Relevance %(n)s %%"
+msgstr "Relevanz %(n)s %%"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Remove GitHub app"
+msgstr "GitHub-App entfernen"
+
+msgid "Remove app"
+msgstr "App entfernen"
+
+#, python-format
+msgid "Remove filter %(name)s"
+msgstr "Filter %(name)s entfernen"
+
+#, python-format
+msgid "Remove the admin role from %(name)s?"
+msgstr "%(name)s die Admin-Rolle entziehen?"
+
+msgid "Remove the ceiling before making this person admin."
+msgstr "Entferne die Rechtegrenze, bevor du die Person zum Admin machst."
+
+msgid "Remove this passkey?"
+msgstr "Diesen Passkey entfernen?"
+
+#, python-format
+msgid "Removes the app, its installations and the repo list from ocellio — pushes stay. You delete the app itself on GitHub; without an app, projects with a repo show “%(missing)s” again."
+msgstr "Entfernt App, Installationen und Repo-Liste aus ocellio — Pushes bleiben. Die App selbst löschst du bei GitHub; ohne App zeigen Projekte mit Repo wieder „%(missing)s“."
+
+msgid "Removing failed — please try again."
+msgstr "Lösen fehlgeschlagen — bitte erneut versuchen."
+
+msgid "Reopens"
+msgstr "Reopens"
+
+msgid "Repo"
+msgstr "Repo"
+
+msgid "Repos"
+msgstr "Repos"
+
+msgid "Repos ↔ projects"
+msgstr "Repos ↔ Projekte"
+
+msgid "Requested access"
+msgstr "Angefragter Zugriff"
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Reset filters"
+msgstr "Filter zurücksetzen"
+
+msgid "Reset token"
+msgstr "Token zurücksetzen"
+
+msgid "Results"
+msgstr "Treffer"
+
+msgid "Reverted."
+msgstr "Zurückgenommen."
+
+msgid "Review"
+msgstr "Zu prüfen"
+
+msgid "Review note"
+msgstr "Review-Notiz"
+
+msgid "Revoke"
+msgstr "Widerrufen"
+
+msgid "Revoke all access for this client?"
+msgstr "Den gesamten Zugriff dieser App widerrufen?"
+
+#, python-format
+msgid "Revoked access (%(num)s token)."
+msgid_plural "Revoked access (%(num)s tokens)."
+msgstr[0] "Zugriff widerrufen (%(num)s Token)."
+msgstr[1] "Zugriff widerrufen (%(num)s Token)."
+
+msgid "Rights"
+msgstr "Rechte"
+
+msgid "Rights can only be narrowed here."
+msgstr "Rechte lassen sich hier nur enger stellen."
+
+msgid "Rights limit"
+msgstr "Rechtegrenze"
+
+msgid "Rights limit (ceiling)"
+msgstr "Rechtegrenze (Obergrenze)"
+
+msgid "Rights limit saved."
+msgstr "Rechtegrenze gespeichert."
+
+msgid "Rights narrowed."
+msgstr "Rechte enger gestellt."
+
+msgid "Rights unchanged."
+msgstr "Rechte unverändert."
+
+msgid "Role"
+msgstr "Rolle"
+
+#, python-format
+msgid "Role set to %(role)s."
+msgstr "Rolle auf %(role)s gesetzt."
+
+msgid "Rotate"
+msgstr "Erneuern"
+
+#, python-format
+msgid "Rotate the token of %(name)s? The old token stops working now."
+msgstr "Den Token von %(name)s erneuern? Der alte gilt ab sofort nicht mehr."
+
+msgid "Running"
+msgstr "Läuft"
+
+msgid "Runtime"
+msgstr "Laufzeit"
+
+msgid "Same owner — nothing changed."
+msgstr "Gleicher Besitzer — nichts geändert."
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Save limit"
+msgstr "Grenze speichern"
+
+msgid "Save narrower rights"
+msgstr "Engere Rechte speichern"
+
+msgid "Save profile"
+msgstr "Profil speichern"
+
+msgid "Save secret"
+msgstr "Secret speichern"
+
+#, python-format
+msgid "Save the rights limit for %(name)s?"
+msgstr "Die Rechtegrenze für %(name)s speichern?"
+
+msgid "Save the token now — it is shown only once:"
+msgstr "Token jetzt sichern — er wird nur einmal angezeigt:"
+
+msgid "Save this token now — it is shown only once:"
+msgstr "Token jetzt sichern — er wird nur einmal angezeigt:"
+
+msgid "Saved."
+msgstr "Gespeichert."
+
+msgid "Saving the passkey failed — reload and try again."
+msgstr "Speichern des Passkeys fehlgeschlagen — neu laden und erneut versuchen."
+
+msgid "Scope"
+msgstr "Umfang"
+
+msgid "Script keys"
+msgstr "Skript-Schlüssel"
+
+msgid "Search"
+msgstr "Suche"
+
+msgid "Search all entries…  (⌘K / Ctrl-K)"
+msgstr "Alle Einträge durchsuchen…  (⌘K / Strg-K)"
+
+msgid "Search everything"
+msgstr "Alles durchsuchen"
+
+msgid "Search failed."
+msgstr "Suche fehlgeschlagen."
+
+msgid "Search knowledge"
+msgstr "Wissen durchsuchen"
+
+msgid "Search knowledge …"
+msgstr "Wissen durchsuchen …"
+
+msgid "Search…"
+msgstr "Suche…"
+
+msgid "Secret can be decrypted"
+msgstr "Secret entschlüsselbar"
+
+msgid "Secret cannot be decrypted"
+msgstr "Secret nicht entschlüsselbar"
+
+msgid "Secret entries cannot be shared."
+msgstr "Secret-Entitäten lassen sich nicht teilen."
+
+msgid "Secret — the body cannot be viewed in the browser."
+msgstr "Secret — der Body ist im Browser nicht einsehbar."
+
+msgid "Secrets cannot be shared."
+msgstr "Secrets können nicht geteilt werden."
+
+msgid "Selection"
+msgstr "Auswahl"
+
+#, python-format
+msgid "Self-improvements proposed by the curator — grouped by type, in plain words. Nothing changes until you approve it here; every applied action stays reversible. %(total)s open."
+msgstr "Vorgeschlagene Selbstverbesserungen des Kurators — nach Art gruppiert, in Klartext. Nichts ändert sich, bis du es hier annimmst; jede angewandte Aktion bleibt umkehrbar. %(total)s offen."
+
+msgid "Semantic search"
+msgstr "Semantische Suche"
+
+msgid "Session"
+msgstr "Sitzung"
+
+msgid "Session ID"
+msgstr "Sitzungs-ID"
+
+msgid "Session date"
+msgstr "Sitzungsdatum"
+
+msgid "Session not found."
+msgstr "Sitzung nicht gefunden."
+
+msgid "Session revoked."
+msgstr "Sitzung beendet."
+
+msgid "Session type"
+msgstr "Sitzungstyp"
+
+msgid "Sessions"
+msgstr "Angemeldete Geräte"
+
+msgid "Set up ocellio"
+msgstr "ocellio einrichten"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Setup code or admin token"
+msgstr "Setup-Code oder Admin-Token"
+
+msgid "Setup is already complete. Sign in at /login with your passkey."
+msgstr "Die Einrichtung ist abgeschlossen. Melde dich unter /login mit deinem Passkey an."
+
+msgid "Severity"
+msgstr "Schweregrad"
+
+msgid "Share"
+msgstr "Teilen"
+
+msgid "Share (step-up passkey)"
+msgstr "Teilen (Step-up-Passkey)"
+
+msgid "Share link created"
+msgstr "Link zum Teilen erstellt"
+
+msgid "Shared link not found."
+msgstr "Geteilter Link nicht gefunden."
+
+msgid "Shared link revoked."
+msgstr "Geteilter Link widerrufen."
+
+msgid "Shared links"
+msgstr "Geteilte Links"
+
+#, python-format
+msgid "Shared read-only via ocellio · context: %(name)s"
+msgstr "Nur lesend geteilt über ocellio · Kontext: %(name)s"
+
+#, python-format
+msgid "Show all %(n)s results"
+msgstr "Alle %(n)s Treffer anzeigen"
+
+msgid "Show all connections"
+msgstr "Alle Verbindungen zeigen"
+
+msgid "Show all edges"
+msgstr "Alle Kanten zeigen"
+
+msgid "Show state"
+msgstr "Stand anzeigen"
+
+msgid "Sidebar"
+msgstr "Seitenleiste"
+
+msgid "Sign in"
+msgstr "Anmelden"
+
+msgid "Sign in with a token instead"
+msgstr "Stattdessen mit Token anmelden"
+
+msgid "Sign in with new token"
+msgstr "Mit neuem Token anmelden"
+
+msgid "Sign in with passkey"
+msgstr "Mit Passkey anmelden"
+
+msgid "Sign in without a password, on this device."
+msgstr "Anmelden ohne Passwort, auf diesem Gerät."
+
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgid "Sign out on this device"
+msgstr "Auf diesem Gerät abmelden"
+
+msgid "Sign-in"
+msgstr "Anmeldung"
+
+msgid "Sign-in & security"
+msgstr "Anmeldung & Sicherheit"
+
+msgid "Sign-in failed."
+msgstr "Anmeldung fehlgeschlagen."
+
+msgid "Sign-in log"
+msgstr "Anmelde-Log"
+
+msgid "Sign-in method"
+msgstr "Anmeldeart"
+
+msgid "Sign-in method saved."
+msgstr "Anmeldeart gespeichert."
+
+msgid "Sign-in tokens"
+msgstr "Anmelde-Tokens"
+
+msgid "Sign-in, session, passkey, OAuth, token, rate-limit and MCP request events (separate from the graph audit)."
+msgstr "Ereignisse zu Anmeldung, Sitzung, Passkey, OAuth, Token, Ratenlimit und MCP-Anfragen (getrennt vom Graph-Audit)."
+
+msgid "Sign-ins, tokens and failed attempts across the workspace."
+msgstr "Anmeldungen, Tokens und fehlgeschlagene Versuche im ganzen Workspace."
+
+msgid "Signal type"
+msgstr "Signaltyp"
+
+#, python-format
+msgid "Signed in as %(name)s"
+msgstr "Angemeldet als %(name)s"
+
+#, python-format
+msgid "Signed in as %(name)s. Tokens are bound to this identity or to the agent you pick."
+msgstr "Angemeldet als %(name)s. Die Tokens gelten für diese Identität oder für den Agenten, den du wählst."
+
+msgid "Signing in with a token is refused for your account, also emergency sign-in tokens. Keep at least two passkeys: if you lose your only one, an admin has to switch this off for you."
+msgstr "Die Anmeldung mit Token wird für dein Konto abgelehnt, auch mit Notfall-Anmelde-Tokens. Behalte mindestens zwei Passkeys: Verlierst du deinen einzigen, muss ein Admin das für dich ausschalten."
+
+msgid "Since"
+msgstr "Seit"
+
+#, python-format
+msgid "Since your last visit %(when)s"
+msgstr "Seit deinem letzten Besuch %(when)s"
+
+#, python-format
+msgid "Since your last visit <b>%(when)s</b>"
+msgstr "Seit deinem letzten Besuch <b>%(when)s</b>"
+
+msgid "Skills"
+msgstr "Skills"
+
+msgid "Slug"
+msgstr "Slug"
+
+msgid "Slug (optional — otherwise derived from the name)"
+msgstr "Slug (optional — sonst aus dem Namen abgeleitet)"
+
+#, python-format
+msgid "Slug “%(slug)s” already exists."
+msgstr "Slug „%(slug)s“ existiert bereits."
+
+msgid "Sort"
+msgstr "Sortierung"
+
+msgid "Source"
+msgstr "Quelle"
+
+msgid "Source code"
+msgstr "Quellcode"
+
+msgid "Source not found."
+msgstr "Quelle nicht gefunden."
+
+msgid "Source revoked."
+msgstr "Quelle widerrufen."
+
+#, python-format
+msgid "Source: %(name)s"
+msgstr "Quelle: %(name)s"
+
+#, python-format
+msgid "Sources (%(n)s / %(max)s)"
+msgstr "Quellen (%(n)s / %(max)s)"
+
+msgid "Stakeholders"
+msgstr "Beteiligte"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Start setup"
+msgstr "Einrichtung starten"
+
+#, python-format
+msgid "State <strong>%(when)s</strong>. Node fields and the project assignment show today's state."
+msgstr "Stand <strong>%(when)s</strong>. Knotenfelder und Projektzuordnung zeigen den heutigen Stand."
+
+msgid "State at this point ↗"
+msgstr "Stand zu diesem Zeitpunkt ↗"
+
+msgid "State view"
+msgstr "Stand-Ansicht"
+
+msgid "State view: every history entry opens the graph with <code>as_of</code> at that point in time."
+msgstr "Stand-Ansicht: Jeder Verlaufseintrag öffnet den Graphen mit <code>as_of</code> zu diesem Zeitpunkt."
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Step 1/3 — verifying the code…"
+msgstr "Schritt 1/3 – Code wird geprüft …"
+
+msgid "Step 2/3 — token accepted. Your browser now asks for a passkey (Touch ID / Face ID / security key)…"
+msgstr "Schritt 2/3 — Token angenommen. Dein Browser fragt jetzt nach einem Passkey (Touch ID / Face ID / Sicherheitsschlüssel)…"
+
+msgid "Step 3/3 — saving the passkey…"
+msgstr "Schritt 3/3 — Passkey wird gespeichert…"
+
+msgid "Surroundings of this entry"
+msgstr "Umgebung dieser Entität"
+
+msgid "Switch theme"
+msgstr "Theme wechseln"
+
+msgid "Switch “Passkey only” off"
+msgstr "„Nur Passkey“ ausschalten"
+
+#, python-format
+msgid "Switch “Passkey only” off for %(name)s?"
+msgstr "„Nur Passkey“ für %(name)s ausschalten?"
+
+msgid "System prompt of your own agents; claude.ai or Claude Desktop project instructions when there is room."
+msgstr "Systemprompt deiner eigenen Agenten; Projekt-Anweisungen in claude.ai oder Claude Desktop, wenn Platz ist."
+
+msgid "Takes effect once you have a passkey."
+msgstr "Wirkt, sobald du einen Passkey hast."
+
+msgid "Tap a node for details."
+msgstr "Tippe einen Knoten für Details."
+
+msgid "Tap a node: its neighbors light up, the rest steps back. Time travel below plays back the 14 days."
+msgstr "Knoten antippen: Nachbarn leuchten, Rest tritt zurück. Zeitreise unten spielt die 14 Tage ab."
+
+msgid "Tap your passkey now to finish signing in."
+msgstr "Tippe jetzt auf deinen Passkey, um die Anmeldung abzuschließen."
+
+msgid "Target"
+msgstr "Ziel"
+
+msgid "Target context"
+msgstr "Ziel-Kontext"
+
+msgid "Target context is required."
+msgstr "Ziel-Kontext ist Pflicht."
+
+msgid "Texts to hand to an agent so it uses ocellio as its memory, knowledge graph and project tracker."
+msgstr "Texte für deine Agenten, damit sie ocellio als Gedächtnis, Wissensgraph und Projekt-Tracker nutzen."
+
+msgid "That email is already in use."
+msgstr "Diese E-Mail-Adresse ist schon vergeben."
+
+msgid "That label is reserved for the admin sign-in token."
+msgstr "Dieses Label ist für den Admin-Anmelde-Token reserviert."
+
+msgid "The admin token <code>OCELLIO_ADMIN_TOKEN</code> is the emergency key: it opens the admin endpoints, never MCP or the API, and starts one sign-in after each rotation. Rotate it in your deployment: set the new hash and redeploy."
+msgstr "Der Admin-Token <code>OCELLIO_ADMIN_TOKEN</code> ist der Notschlüssel: Er öffnet die Admin-Endpunkte, nie MCP oder die API, und startet nach jeder Rotation genau eine Anmeldung. Rotieren in deinem Deployment: neuen Hash setzen und neu deployen."
+
+msgid "The admin token is only the emergency key. Sign in with your passkey."
+msgstr "Der Admin-Token ist nur der Notschlüssel. Melde dich mit deinem Passkey an."
+
+msgid "The agent acts for its owner and never gets more than the owner has. If the owner is deactivated, the agent stops until it has an active owner again."
+msgstr "Der Agent handelt für seinen Besitzer und bekommt nie mehr, als der Besitzer hat. Wird der Besitzer deaktiviert, stoppt der Agent, bis er wieder einen aktiven Besitzer hat."
+
+msgid "The bootstrap admin keeps the admin role (emergency login)."
+msgstr "Der Bootstrap-Admin behält die Admin-Rolle (Notfall-Anmeldung)."
+
+msgid "The code from GitHub has expired or is invalid — please create the app again."
+msgstr "Der Code von GitHub ist abgelaufen oder ungültig — bitte die App erneut anlegen."
+
+msgid "The code was not accepted. Use the setup code from the server log (docker compose logs app) or the admin token whose hash is configured as OCELLIO_ADMIN_TOKEN_HASH."
+msgstr "Der Code wurde nicht angenommen. Nimm den Setup-Code aus dem Server-Log (docker compose logs app) oder den Admin-Token, dessen Hash als OCELLIO_ADMIN_TOKEN_HASH hinterlegt ist."
+
+msgid "The diagnostics contain no secret values, only whether a setting is configured."
+msgstr "Die Diagnose enthält keine geheimen Werte, nur ob eine Einstellung gesetzt ist."
+
+msgid "The first token is now revoked. Save this new token now; it is never shown again."
+msgstr "Der erste Token ist jetzt widerrufen. Speichere diesen neuen Token jetzt; er wird nie wieder angezeigt."
+
+#, python-format
+msgid "The graph could not be loaded: %(error)s"
+msgstr "Der Graph konnte nicht geladen werden: %(error)s"
+
+msgid "The login page shows the passkey button. Signing in with a token is folded away and still works."
+msgstr "Die Anmeldeseite zeigt den Passkey-Button. Die Anmeldung mit Token ist eingeklappt und funktioniert weiter."
+
+msgid "The neighborhood could not be loaded."
+msgstr "Die Nachbarschaft konnte nicht geladen werden."
+
+msgid "The new owner must be an active person."
+msgstr "Der neue Besitzer muss eine aktive Person sein."
+
+msgid "The newer entry goes into the older one; nothing is lost, reversible."
+msgstr "Der neuere Eintrag geht im älteren auf — nichts geht verloren, umkehrbar."
+
+msgid "The passkey confirmation could not start."
+msgstr "Die Passkey-Bestätigung konnte nicht starten."
+
+msgid "The prompts are in English; agents follow them in any language."
+msgstr "Die Prompts sind englisch; Agenten folgen ihnen in jeder Sprache."
+
+#, python-format
+msgid "The relation “%(name)s” was used %(n)s× and can become official."
+msgstr "Die Beziehung ‚%(name)s' wurde %(n)s× genutzt und kann offiziell werden."
+
+msgid "The return from GitHub could not be matched (state) — please create the app again."
+msgstr "Rücksprung von GitHub konnte nicht zugeordnet werden (state) — bitte die App erneut anlegen."
+
+#, python-format
+msgid "The type “%(name)s” was used %(n)s× and can become official."
+msgstr "Die Art ‚%(name)s' wurde %(n)s× genutzt und kann offiziell werden."
+
+msgid "The webhook secret could not be encrypted — check OCELLIO_WEBHOOK_ENC_KEY."
+msgstr "Webhook-Secret konnte nicht verschlüsselt werden — OCELLIO_WEBHOOK_ENC_KEY prüfen."
+
+msgid "This account signs in with a passkey only."
+msgstr "Dieses Konto meldet sich nur mit Passkey an."
+
+msgid "This account signs in with a passkey only; a token cannot start a sign-in. Switch it off if the person lost their passkeys."
+msgstr "Dieses Konto meldet sich nur mit Passkey an; ein Token startet keine Anmeldung. Schalte es aus, wenn die Person ihre Passkeys verloren hat."
+
+msgid "This agent signs in with its issuer's credential, not an ocellio token."
+msgstr "Dieser Agent meldet sich mit dem Zugang seines Ausstellers an, nicht mit einem ocellio-Token."
+
+msgid "This device signs in with a passkey only. Lost your passkey? An admin can switch “Passkey only” off for your account."
+msgstr "Dieses Gerät meldet sich nur mit Passkey an. Passkey verloren? Ein Admin kann „Nur Passkey“ für dein Konto ausschalten."
+
+msgid "This entry cannot be shared."
+msgstr "Diese Entität lässt sich nicht teilen."
+
+msgid "This is a one-time view link."
+msgstr "Dies ist ein Link zum einmaligen Ansehen."
+
+msgid "This is your last sign-in token: every web sign-in starts with a token, then your passkey. Create a new write token without context or kind limits first."
+msgstr "Das ist dein letzter Anmelde-Token: Jede Web-Anmeldung beginnt mit einem Token, dann folgt dein Passkey. Lege zuerst einen neuen Schreib-Token ohne Grenze auf Kontexte oder Kinds an."
+
+msgid "This repo is assigned to several projects"
+msgstr "Dieses Repo ist mehreren Projekten zugeordnet"
+
+msgid "This settings page does not exist."
+msgstr "Diese Einstellungsseite gibt es nicht."
+
+msgid "This share link is no longer valid."
+msgstr "Dieser Link gilt nicht mehr."
+
+msgid "This sign-in token outlives all your others: once they expire, you could no longer sign in. Create a write token without limits that lasts at least as long first."
+msgstr "Dieser Anmelde-Token läuft länger als alle anderen: Sind die abgelaufen, könntest du dich nicht mehr anmelden. Lege zuerst einen Schreib-Token ohne Grenzen an, der mindestens so lange gilt."
+
+msgid "This token is the admin sign-in of OCELLIO_ADMIN_TOKEN. Rotate it where ocellio runs (new value in its environment, restart) — ocellio re-keys it at startup."
+msgstr "Dieser Token ist die Admin-Anmeldung aus OCELLIO_ADMIN_TOKEN. Erneuere ihn dort, wo ocellio läuft (neuer Wert in der Umgebung, Neustart) — ocellio übernimmt ihn beim Start."
+
+msgid "This user is no longer active."
+msgstr "Dieser Nutzer ist nicht mehr aktiv."
+
+msgid "Time"
+msgstr "Zeit"
+
+msgid "Time travel"
+msgstr "Zeitreise"
+
+msgid "To"
+msgstr "Nach"
+
+msgid "To do"
+msgstr "Offen"
+
+msgid "To the entries →"
+msgstr "Zu den Entitäten →"
+
+msgid "Today"
+msgstr "Heute"
+
+msgid "Token created — copy it now, it is shown only once."
+msgstr "Token erstellt — kopiere ihn jetzt, er wird nur einmal angezeigt."
+
+msgid "Token label"
+msgstr "Token-Bezeichnung"
+
+msgid "Token lifetime"
+msgstr "Token-Laufzeit"
+
+msgid "Token lifetime in days (blank = unlimited)"
+msgstr "Token-Laufzeit in Tagen (leer = unbegrenzt)"
+
+msgid "Token lifetime must be 1–3650 days or blank."
+msgstr "Token-Laufzeit: 1–3650 Tage oder leer."
+
+msgid "Token not found."
+msgstr "Token nicht gefunden."
+
+msgid "Token reset — copy the new token now (shown once)."
+msgstr "Token zurückgesetzt — kopiere den neuen Token jetzt (wird nur einmal angezeigt)."
+
+msgid "Token revoked."
+msgstr "Token widerrufen."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Too many attempts. Please try again later."
+msgstr "Zu viele Versuche. Bitte versuche es später noch einmal."
+
+msgid "Too many requests — try again in a minute."
+msgstr "Zu viele Anfragen — bitte in einer Minute erneut versuchen."
+
+msgid "Too many searches. Wait a moment and type again."
+msgstr "Zu viele Suchen. Warte kurz und tippe dann weiter."
+
+msgid "Trigger phrases"
+msgstr "Auslöser-Phrasen"
+
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Unassigned pushes (7 days)"
+msgstr "Nicht zugeordnete Pushes (7 Tage)"
+
+#, python-format
+msgid "Undo (%(n)s s)"
+msgstr "Rückgängig (%(n)s s)"
+
+msgid "Undone"
+msgstr "Rückgängig"
+
+msgid "Unknown destination"
+msgstr "Unbekanntes Ziel"
+
+msgid "Unknown share link."
+msgstr "Unbekannter Link."
+
+msgid "Until"
+msgstr "Bis"
+
+msgid "Up since"
+msgstr "Läuft seit"
+
+msgid "Updated"
+msgstr "Aktualisiert"
+
+msgid "Updated."
+msgstr "Aktualisiert."
+
+msgid "Use “Sign out” in the menu to end this session."
+msgstr "Diese Sitzung beendest du mit „Abmelden“ im Menü."
+
+#, python-format
+msgid "User '%(name)s' created — copy the token now (shown once)."
+msgstr "Nutzer „%(name)s“ angelegt — kopiere den Token jetzt (wird nur einmal angezeigt)."
+
+msgid "User deactivated."
+msgstr "Nutzer deaktiviert."
+
+msgid "User is deactivated."
+msgstr "Der Nutzer ist deaktiviert."
+
+msgid "User management, sessions and share links are <strong>out of scope</strong>; OAuth tokens are never admin."
+msgstr "Nutzerverwaltung, Sitzungen und geteilte Links sind <strong>ausgenommen</strong>; OAuth-Tokens haben nie Admin-Rechte."
+
+msgid "User not found or already inactive."
+msgstr "Nutzer nicht gefunden oder bereits inaktiv."
+
+msgid "User not found."
+msgstr "Nutzer nicht gefunden."
+
+msgid "User-Agent"
+msgstr "User-Agent"
+
+msgid "Users"
+msgstr "Nutzer"
+
+msgid "Valid"
+msgstr "Gültig"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Version, health and the state of this instance."
+msgstr "Version, Zustand und Lage dieser Instanz."
+
+msgid "Waiting for the passkey…"
+msgstr "Warte auf den Passkey…"
+
+#, python-format
+msgid "Webhook confirmed %(when)s"
+msgstr "Webhook bestätigt %(when)s"
+
+msgid "Webhook not confirmed yet"
+msgstr "Webhook noch nicht bestätigt"
+
+msgid "Webhook secret"
+msgstr "Webhook-Secret"
+
+msgid "Webhook secret saved."
+msgstr "Webhook-Secret gespeichert."
+
+msgid "Webhooks"
+msgstr "Webhooks"
+
+msgid "Well connected"
+msgstr "Gut vernetzt"
+
+msgid "What has moved"
+msgstr "Was sich bewegt hat"
+
+msgid "When"
+msgstr "Wann"
+
+msgid "Where it goes"
+msgstr "Wofür"
+
+msgid "Who"
+msgstr "Wer"
+
+msgid "Who works in your name: agents with a key, apps you approved in the browser, and script keys for tools."
+msgstr "Wer in deinem Namen arbeitet: Agenten mit Schlüssel, im Browser freigegebene Apps und Skript-Schlüssel für Tools."
+
+msgid "With one of four prompts your agent uses ocellio as its memory, knowledge graph and project tracker, and gets better with every session."
+msgstr "Mit einem von vier Prompts nutzt dein Agent ocellio als Gedächtnis, Wissensgraph und Projekt-Tracker und wird mit jeder Session besser."
+
+msgid "Workspace"
+msgstr "Workspace"
+
+msgid "Write is above your own ceiling."
+msgstr "Schreiben liegt über deiner eigenen Rechtegrenze."
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "Yesterday"
+msgstr "Gestern"
+
+msgid "You"
+msgstr "Du"
+
+msgid "You can only revoke your own shared links."
+msgstr "Du kannst nur deine eigenen geteilten Links widerrufen."
+
+msgid "You cannot deactivate yourself."
+msgstr "Du kannst dich nicht selbst deaktivieren."
+
+msgid "You have one passkey."
+msgstr "Du hast einen Passkey."
+
+msgid "You have one passkey. Tick the confirmation to switch to “Passkey only” anyway."
+msgstr "Du hast einen Passkey. Setze das Häkchen bei der Bestätigung, um trotzdem auf „Nur Passkey“ zu wechseln."
+
+msgid "You may not mint a token with that permission."
+msgstr "Einen Token mit diesem Recht darfst du nicht erstellen."
+
+msgid "You sign in with your passkey. A token marked <span class=\"tag\">sign-in</span> can also start a sign-in (token, then passkey) — write or admin, no context or kind limit. ocellio never lets you revoke your last one, nor the one that outlives all others."
+msgstr "Du meldest dich mit deinem Passkey an. Ein Token mit <span class=\"tag\">sign-in</span> kann ebenfalls eine Anmeldung starten (Token, dann Passkey) – Schreib- oder Admin-Recht, ohne Kontext- oder Typ-Grenze. ocellio lässt dich nie den letzten widerrufen und auch nicht den, der alle anderen überdauert."
+
+msgid "Your account and, for admins, the workspace."
+msgstr "Dein Konto und, für Admins, der Workspace."
+
+msgid "Your name as others see it, and the language of menus and buttons."
+msgstr "Dein Name, wie andere ihn sehen, und die Sprache von Menüs und Schaltflächen."
+
+msgid "Your name as others see it, in Pulse, the audit log and next to your agents. Renaming changes only the display; your history stays with your account."
+msgstr "Dein Name, wie andere ihn sehen: im Puls, im Audit-Log und neben deinen Agenten. Umbenennen ändert nur die Anzeige; deine Historie bleibt an deinem Konto."
+
+msgid "Your sign-in credentials. At least one must remain; up to 3."
+msgstr "Deine Anmelde-Schlüssel. Mindestens einer muss bleiben, höchstens 3."
+
+msgid "[redacted — secret kind; readable only via MCP get_entity by an admin token]"
+msgstr "[verborgen — Secret; lesbar nur per MCP get_entity mit Admin-Token]"
+
+msgid "active"
+msgstr "aktiv"
+
+msgid "active in the last 14 days"
+msgstr "aktiv in den letzten 14 Tagen"
+
+msgid "active in the last 24 hours"
+msgstr "aktiv in den letzten 24 Stunden"
+
+msgid "all"
+msgstr "alle"
+
+msgid "all events"
+msgstr "alle Ereignisse"
+
+#, python-format
+msgid "all in %(project)s"
+msgstr "alle bei %(project)s"
+
+msgid "all repos"
+msgstr "alle Repos"
+
+msgid "among the best 200"
+msgstr "unter den besten 200"
+
+msgid "another project"
+msgstr "anderes Projekt"
+
+msgid "any outcome"
+msgstr "jedes Ergebnis"
+
+msgid "app connected"
+msgstr "App verbunden"
+
+msgid "approved"
+msgstr "bestätigt"
+
+#, python-format
+msgid "archived %(num)s entity"
+msgid_plural "archived %(num)s entities"
+msgstr[0] "archivierte %(num)s Entität"
+msgstr[1] "archivierte %(num)s Entitäten"
+
+#, python-format
+msgid "as agent %(name)s"
+msgstr "als Agent %(name)s"
+
+msgid "automatic"
+msgstr "automatisch"
+
+msgid "back to now"
+msgstr "zurück zu jetzt"
+
+msgid "basis for"
+msgstr "Grundlage für"
+
+#, python-format
+msgid "before the last migration · %(at)s"
+msgstr "vor der letzten Migration · %(at)s"
+
+msgid "blocked"
+msgstr "blockiert"
+
+msgid "built-in stub, no embedding service"
+msgstr "eingebauter Platzhalter, kein Embedding-Dienst"
+
+msgid "by date"
+msgstr "nach Datum"
+
+msgid "by relevance"
+msgstr "nach Relevanz"
+
+msgid "center = this entity"
+msgstr "Mitte = diese Entität"
+
+#, python-format
+msgid "changed %(num)s link"
+msgid_plural "changed %(num)s links"
+msgstr[0] "änderte %(num)s Verknüpfung"
+msgstr[1] "änderte %(num)s Verknüpfungen"
+
+msgid "claude.ai project, ChatGPT custom instructions, any chat client with a field for instructions."
+msgstr "claude.ai-Projekt, ChatGPT-Anweisungen, jeder Chat-Client mit einem Feld für Anweisungen."
+
+msgid "close"
+msgstr "schließen"
+
+msgid "colored edge = other project"
+msgstr "farbige Kante = anderes Projekt"
+
+msgid "commit trailer resolved"
+msgstr "Commit-Trailer aufgelöst"
+
+msgid "computed"
+msgstr "berechnet"
+
+msgid "configured"
+msgstr "eingerichtet"
+
+#, python-format
+msgid "context %(c)s"
+msgstr "Kontext %(c)s"
+
+#, python-format
+msgid "context “%(name)s”"
+msgstr "Kontext „%(name)s“"
+
+#, python-format
+msgid "created %(num)s entity"
+msgid_plural "created %(num)s entities"
+msgstr[0] "legte %(num)s Entität an"
+msgstr[1] "legte %(num)s Entitäten an"
+
+#, python-format
+msgid "created %(when)s"
+msgstr "angelegt %(when)s"
+
+#, python-format
+msgid "created, owner %(name)s"
+msgstr "angelegt, Besitzer %(name)s"
+
+msgid "deactivated"
+msgstr "deaktiviert"
+
+msgid "derived from"
+msgstr "abgeleitet von"
+
+msgid "detail"
+msgstr "Detail"
+
+msgid "done"
+msgstr "erledigt"
+
+msgid "e.g. laptop-claude"
+msgstr "z. B. laptop-claude"
+
+msgid "edges as they were, nodes as they are today"
+msgstr "Kanten historisch, Knoten heutig"
+
+msgid "edges cut off"
+msgstr "gekappte Kanten"
+
+msgid "embedding service does not answer"
+msgstr "Embedding-Dienst antwortet nicht"
+
+msgid "embedding service ok"
+msgstr "Embedding-Dienst ok"
+
+msgid "ended"
+msgstr "beendet"
+
+msgid "expired"
+msgstr "abgelaufen"
+
+msgid "expires soon"
+msgstr "läuft bald ab"
+
+msgid "failure"
+msgstr "fehlgeschlagen"
+
+msgid "fixed date"
+msgstr "fester Stand"
+
+#, python-format
+msgid "for “%(q)s”"
+msgstr "für „%(q)s“"
+
+msgid "foreign — uninstall it on GitHub"
+msgstr "fremd — bei GitHub deinstallieren"
+
+#, python-format
+msgid "from %(num)s new edge"
+msgid_plural "from %(num)s new edges"
+msgstr[0] "aus %(num)s neuen Kante"
+msgstr[1] "aus %(num)s neuen Kanten"
+
+msgid "from the identity issuer"
+msgstr "vom Identitäts-Aussteller"
+
+msgid "full history in Pulse →"
+msgstr "ganzer Verlauf im Puls →"
+
+msgid "go back to the overview"
+msgstr "zurück zur Übersicht"
+
+msgid "imported"
+msgstr "importiert"
+
+#, python-format
+msgid "in %(num)s project"
+msgid_plural "in %(num)s projects"
+msgstr[0] "in %(num)s Projekt"
+msgstr[1] "in %(num)s Projekten"
+
+msgid "in progress"
+msgstr "in Arbeit"
+
+msgid "in the last 14 days"
+msgstr "in den letzten 14 Tagen"
+
+msgid "inactive"
+msgstr "inaktiv"
+
+msgid "incoming:"
+msgstr "eingehend:"
+
+msgid "inferred by an agent"
+msgstr "vom Agenten erschlossen"
+
+msgid "installed"
+msgstr "installiert"
+
+msgid "just now"
+msgstr "gerade eben"
+
+#, python-format
+msgid "last %(when)s"
+msgstr "zuletzt %(when)s"
+
+msgid "last here"
+msgstr "zuletzt hier"
+
+msgid "last one"
+msgstr "letzter"
+
+#, python-format
+msgid "last run failed · %(at)s"
+msgstr "letzter Lauf fehlgeschlagen · %(at)s"
+
+#, python-format
+msgid "last run · %(at)s"
+msgstr "letzter Lauf · %(at)s"
+
+msgid "last sign-in"
+msgstr "letzte Anmeldung"
+
+msgid "lexical + vector (RRF)"
+msgstr "lexikalisch + Vektor (RRF)"
+
+msgid "link proposal"
+msgstr "Link-Vorschlag"
+
+#, python-format
+msgid "load %(n)s more"
+msgstr "weitere %(n)s laden"
+
+msgid "load all"
+msgstr "alle laden"
+
+msgid "longest sign-in"
+msgstr "längste Anmeldung"
+
+msgid "may change skills"
+msgstr "darf Skills ändern"
+
+msgid "merged"
+msgstr "zusammengeführt"
+
+#, python-format
+msgid "merged into “%(t)s”"
+msgstr "zusammengeführt in „%(t)s“"
+
+msgid "multiple"
+msgstr "mehrfach"
+
+msgid "my-ci"
+msgstr "mein-ci"
+
+msgid "neighborhood of a node"
+msgstr "Nachbarschaft eines Knotens"
+
+msgid "never"
+msgstr "nie"
+
+#, python-format
+msgid "new %(since)s"
+msgstr "neu %(since)s"
+
+msgid "new edge"
+msgstr "neue Kante"
+
+msgid "new since you"
+msgstr "neu seit dir"
+
+msgid "new since your last visit"
+msgstr "neu seit deinem letzten Besuch"
+
+msgid "no active token"
+msgstr "kein aktiver Token"
+
+msgid "no activity yet"
+msgstr "noch keine Aktivität"
+
+msgid "no edges"
+msgstr "keine Kanten"
+
+msgid "no limit"
+msgstr "keine Grenze"
+
+msgid "no movement of its own"
+msgstr "keine eigene Bewegung"
+
+msgid "no pushes"
+msgstr "keine Pushes"
+
+msgid "no repo"
+msgstr "kein Repo"
+
+msgid "no repository"
+msgstr "kein Repo"
+
+#, python-format
+msgid "no run for more than a day · last %(at)s"
+msgstr "seit über einem Tag kein Lauf · zuletzt %(at)s"
+
+msgid "no run reported yet"
+msgstr "noch kein Lauf gemeldet"
+
+msgid "no tasks"
+msgstr "keine Tasks"
+
+msgid "none"
+msgstr "keine"
+
+msgid "none new"
+msgstr "keine neuen"
+
+msgid "not configured"
+msgstr "nicht eingerichtet"
+
+msgid "not connected"
+msgstr "nicht verbunden"
+
+msgid "not installed"
+msgstr "nicht installiert"
+
+msgid "not recorded"
+msgstr "nicht erfasst"
+
+msgid "nothing blocked"
+msgstr "nichts blockiert"
+
+msgid "nothing new"
+msgstr "nichts Neues"
+
+msgid "nothing open"
+msgstr "nichts offen"
+
+msgid "now"
+msgstr "jetzt"
+
+msgid "ocellio connects to your repos through a GitHub app: one webhook, one secret, no token in your hands. One click creates the app on your GitHub account — name, webhook URL and permissions (read only: <code>contents</code>, <code>metadata</code>; event <code>push</code>) are filled in. Then you install it once per account or organization; every further repo works without a click."
+msgstr "ocellio verbindet sich über eine GitHub-App mit deinen Repos: ein Webhook, ein Secret, kein Token in der Hand. Mit einem Klick legst du die App auf deinem GitHub-Konto an — Name, Webhook-URL und Berechtigungen (nur Lesen: <code>contents</code>, <code>metadata</code>; Event <code>push</code>) sind vorausgefüllt. Danach installierst du sie je Konto oder Organisation einmal, jedes weitere Repo läuft ohne Klick."
+
+msgid "ocellio home"
+msgstr "ocellio Start"
+
+#, python-format
+msgid "ok · %(ms)s ms"
+msgstr "ok · %(ms)s ms"
+
+msgid "open"
+msgstr "offen"
+
+msgid "open proposals in this project"
+msgstr "offene Vorschläge in diesem Projekt"
+
+msgid "open →"
+msgstr "öffnen →"
+
+msgid "or start with a token"
+msgstr "oder mit einem Token beginnen"
+
+#, python-format
+msgid "other project: %(t)s"
+msgstr "anderes Projekt: %(t)s"
+
+msgid "outgoing:"
+msgstr "ausgehend:"
+
+#, python-format
+msgid "passkey first on %(n)s of %(total)s accounts"
+msgstr "Passkey zuerst bei %(n)s von %(total)s Konten"
+
+#, python-format
+msgid "project %(p)s"
+msgstr "Projekt %(p)s"
+
+msgid "pt_... or admin token"
+msgstr "pt_... oder Admin-Token"
+
+msgid "purple = new since you"
+msgstr "Lila = neu seit dir"
+
+#, python-format
+msgid "pushed %(num)s commit"
+msgid_plural "pushed %(num)s commits"
+msgstr[0] "pushte %(num)s Commit"
+msgstr[1] "pushte %(num)s Commits"
+
+msgid "quiet for longer"
+msgstr "länger ruhig"
+
+#, python-format
+msgid "ran %(num)s merge"
+msgid_plural "ran %(num)s merges"
+msgstr[0] "führte %(num)s Merge aus"
+msgstr[1] "führte %(num)s Merges aus"
+
+msgid "removed"
+msgstr "entfernt"
+
+msgid "removed in a merge"
+msgstr "beim Zusammenführen entfernt"
+
+msgid "reverted"
+msgstr "zurückgenommen"
+
+msgid "revoked"
+msgstr "widerrufen"
+
+msgid "rotate on the server"
+msgstr "auf dem Server erneuern"
+
+msgid "secret — redacted"
+msgstr "Secret — verborgen"
+
+msgid "secret, redacted"
+msgstr "secret, geschwärzt"
+
+msgid "selected repos"
+msgstr "ausgewählte Repos"
+
+msgid "set by an agent"
+msgstr "vom Agenten gesetzt"
+
+msgid "set by hand"
+msgstr "manuell gesetzt"
+
+msgid "shared via ocellio"
+msgstr "geteilt über ocellio"
+
+msgid "show"
+msgstr "anzeigen"
+
+#, python-format
+msgid "show %(num)s more edge"
+msgid_plural "show %(num)s more edges"
+msgstr[0] "%(num)s weitere Kante zeigen"
+msgstr[1] "%(num)s weitere Kanten zeigen"
+
+msgid "show all projects"
+msgstr "alle Projekte zeigen"
+
+msgid "sign-in"
+msgstr "sign-in"
+
+#, python-format
+msgid "since %(when)s"
+msgstr "seit %(when)s"
+
+msgid "size = edges"
+msgstr "Größe = Kanten"
+
+msgid "success"
+msgstr "erfolgreich"
+
+msgid "superseded by"
+msgstr "ersetzt durch"
+
+msgid "supersedes"
+msgstr "ersetzt"
+
+msgid "target"
+msgstr "Ziel"
+
+msgid "that's you"
+msgstr "das bist du"
+
+msgid "this one"
+msgstr "diese"
+
+msgid "this session"
+msgstr "diese Sitzung"
+
+msgid "time travel"
+msgstr "Zeitreise"
+
+msgid "time window shortened: event limit reached"
+msgstr "Zeitfenster gekürzt: Ereignis-Limit erreicht"
+
+msgid "to the project page →"
+msgstr "zur Projektseite →"
+
+msgid "today"
+msgstr "heute"
+
+#, python-format
+msgid "today %(time)s"
+msgstr "heute %(time)s"
+
+msgid "triggered"
+msgstr "löste aus"
+
+msgid "triggered by"
+msgstr "ausgelöst durch"
+
+#, python-format
+msgid "type %(k)s"
+msgstr "Art %(k)s"
+
+#, python-format
+msgid "undid %(num)s change"
+msgid_plural "undid %(num)s changes"
+msgstr[0] "machte %(num)s Änderung rückgängig"
+msgstr[1] "machte %(num)s Änderungen rückgängig"
+
+msgid "undone"
+msgstr "rückgängig gemacht"
+
+msgid "unknown"
+msgstr "unbekannt"
+
+#, python-format
+msgid "updated %(num)s entity"
+msgid_plural "updated %(num)s entities"
+msgstr[0] "aktualisierte %(num)s Entität"
+msgstr[1] "aktualisierte %(num)s Entitäten"
+
+#, python-format
+msgid "updated %(when)s"
+msgstr "aktualisiert %(when)s"
+
+#, python-format
+msgid "updated <strong>%(when)s</strong>"
+msgstr "aktualisiert <strong>%(when)s</strong>"
+
+#, python-format
+msgid "updated <strong>%(when)s</strong> by <strong>%(who)s</strong>"
+msgstr "aktualisiert <strong>%(when)s</strong> von <strong>%(who)s</strong>"
+
+msgid "view as entry →"
+msgstr "als Entität ansehen →"
+
+msgid "waiting on a dependency"
+msgstr "wartet auf Abhängigkeit"
+
+msgid "webhook payload"
+msgstr "Webhook-Payload"
+
+msgid "whole graph"
+msgstr "ganzer Graph"
+
+msgid "without a project"
+msgstr "ohne Projekt"
+
+msgid "without edges"
+msgstr "ohne Kanten"
+
+msgid "yesterday"
+msgstr "gestern"
+
+#, python-format
+msgid "yesterday %(time)s"
+msgstr "gestern %(time)s"
+
+msgid "you"
+msgstr "dich"
+
+msgid "— choose a context —"
+msgstr "— Kontext wählen —"
+
+msgid "— choose a project —"
+msgstr "— Projekt wählen —"
+
+msgid "— keys without an agent, for scripts and tools"
+msgstr "— Schlüssel ohne Agent, für Skripte und Tools"
+
+msgid "— only if you might lose all passkeys"
+msgstr "— nur falls du alle Passkeys verlieren könntest"
+
+#, python-format
+msgid "“%(a)s” and “%(b)s” are related in content (%(conf)s%%)."
+msgstr "‚%(a)s' und ‚%(b)s' hängen inhaltlich zusammen (%(conf)s %%)."
+
+#, python-format
+msgid "“%(a)s” seems to be the same as “%(b)s” (%(conf)s%% sure)."
+msgstr "‚%(a)s' scheint dasselbe wie ‚%(b)s' zu sein (%(conf)s %% sicher)."
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "„%(title)s“"
+
+msgid "“Passkey only” is off for this account."
+msgstr "„Nur Passkey“ ist für dieses Konto aus."
+
+msgid "“Passkey only” is on: emergency sign-in tokens do not start a sign-in. An admin can switch it off for you."
+msgstr "„Nur Passkey“ ist an: Notfall-Anmelde-Tokens starten keine Anmeldung. Ein Admin kann es für dich ausschalten."
+
+msgid "‹ Prev"
+msgstr "‹ Zurück"
+
+msgid "← Back"
+msgstr "← Zurück"
+
+msgid "← Knowledge"
+msgstr "← Wissen"
+
+msgid "← Projects"
+msgstr "← Projekte"
+
+msgid "↑↓ navigate · ↵ open · esc close"
+msgstr "↑↓ wählen · ↵ öffnen · Esc schließen"
+
+msgid "→ Projects"
+msgstr "→ Projekte"
+
+msgid "🔒 Secret: the body cannot be viewed in the browser (only via MCP get_entity)."
+msgstr "🔒 Secret: Der Body ist im Browser nicht einsehbar (nur über MCP get_entity)."

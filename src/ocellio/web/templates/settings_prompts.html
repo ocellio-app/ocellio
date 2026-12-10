@@ -1,0 +1,36 @@
+{% extends "_settings_layout.html" %}
+{% block title %}{{ _("Agent prompts") }} — ocellio{% endblock %}
+{% block head_title %}{{ _("Agent prompts") }}{% endblock %}
+{% block head_lede %}{{ _("Texts to hand to an agent so it uses ocellio as its memory, knowledge graph and project tracker.") }}{% endblock %}
+
+{% block settings_body %}
+  {# Owner 2026-12-08: "einen bereich mit einem einfachen überblick der prompts",
+     like the settings mockup: an overview table, then each prompt to copy. #}
+  <section class="card set-section">
+    <h2>{{ _("Overview") }}</h2>
+    <p class="muted">{{ _("The prompts are in English; agents follow them in any language.") }}</p>
+    <div class="set-tbl">
+    <table class="entities">
+      <thead><tr><th>{{ _("Prompt") }}</th><th>{{ _("Where it goes") }}</th><th>{{ _("Length") }}</th></tr></thead>
+      <tbody>
+      {% for p in prompts %}
+      <tr>
+        <td><a href="#{{ p.slug }}">{{ loop.index }} · {{ p.title }}</a></td>
+        <td class="wrap">{{ p.where }}</td>
+        <td>{{ _("%(n)s lines", n=p.lines) }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  {% for p in prompts %}
+  <section id="{{ p.slug }}" class="card set-section">
+    <h2>{{ loop.index }} · {{ p.title }}</h2>
+    <p class="muted">{{ p.where }}</p>
+    <div class="markdown-body"><pre><code>{{ p.text }}</code></pre></div>
+  </section>
+  {% endfor %}
+  <script src="/assets/{{ asset_v }}/codecopy.js"></script>
+{% endblock %}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ ui_lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ entity.title }} — {{ _("shared via ocellio") }}</title>
+  {{ app_sheet_links(asset_v) }}
+</head>
+<body class="public">
+  <main class="shared">
+    <p class="muted">{{ _("Shared read-only via ocellio · context: %(name)s", name=entity.context) }}</p>
+    <h1 dir="auto">{{ entity.title }}</h1>
+    <p class="kind">{{ entity.kind or 'node' }}</p>
+    <div class="markdown-body" dir="auto">{{ body_html|safe }}</div>
+    <p class="muted">{{ _("This is a one-time view link.") }}</p>
+  </main>
+</body>
+</html>

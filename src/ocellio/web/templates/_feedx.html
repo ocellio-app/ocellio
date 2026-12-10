@@ -1,0 +1,59 @@
+{# _feedx.html — history of ONE project in Puls v3 (spec §5.1 no. 4, pulse_feed_view).
+   Each row is a <details>: without JS entries without neighbors expand,
+   feedx.js loads the neighbors on first open (data-nb-for; cross from /api/graph).
+   Push entries are commits with an external link; no node stands behind them.
+   fx-dash/fx-what structure the row so that on mobile the title gets its own line
+   (pulse.css); on desktop it stays one line.
+   feed_compact (a43, spec §5.4): the same row anatomy without an expander for
+   the history of the project page — the whole row links the first entry
+   (commits external), styles in explorer.css.
+   The verb comes ready-made from condense (pulse_data.group_verb): entities changed
+   several times as "3 entities · 5 changes" (sign-off a43, question 9). #}
+{% set ICONS = {"created": "＋", "updated": "～", "linked": "⊕", "merged": "⇥",
+                "reverted": "↶", "archived": "▣", "pushed": "⇡"} %}
+{% macro feed_rows(feed, href) %}
+{% for s in feed.sections %}
+<p class="fx-day">{{ s.label }}</p>
+{% for g in s.groups %}
+<details class="feed-x{% if g.pj_idx is not none %} pjb-{{ g.pj_idx }}{% endif %}">
+  <summary class="fx-row">
+    <span class="ev-ico ev-{{ g.type_group }}" aria-hidden="true">{{ ICONS[g.type_group] }}</span>
+    <span class="fx-text">{% if g.is_new %}<span class="new-dot" title="{{ _("new since your last visit") }}"></span>{% endif %}<b>{{ g.actor_label }}</b> {{ g.verb }}<span class="fx-dash"> — </span><span class="fx-what"><span class="fx-first">{{ g.first_title }}</span>{% if g.more_n %}<span class="fx-more"> +{{ g.more_n }}</span>{% endif %}</span></span>
+    <span class="fx-rel">{{ g.rel }} <span class="fx-chev" aria-hidden="true">▾</span></span>
+  </summary>
+  <div class="fx-panel">
+    {% if g.source_label %}<p class="fx-src">{{ _("Source: %(name)s", name=g.source_label) }}</p>{% endif %}
+    {% for i in g.panel["items"] %}
+    <div class="fx-item">
+      <div class="fx-item-head">
+        {% if i.is_push %}
+        <span class="fx-item-title" dir="auto">{% if i.url %}<a href="{{ i.url }}" target="_blank" rel="noopener noreferrer">{{ i.title }}</a>{% else %}{{ i.title }}{% endif %}</span>
+        <span class="fx-edges">{% if i.branch %}{{ i.branch }} · {% endif %}{{ _("Refs: %(n)s", n=i.refs_n) }}</span>
+        {% else %}
+        <span class="fx-item-title" dir="auto"><a href="/entities/{{ i.id }}">{{ i.title }}</a>{% if not i.is_edge %} <span class="kpill">{{ i.kind }}</span>{% endif %}</span>
+        {% if i.edges %}<span class="fx-edges">{{ i.edges }}</span>{% endif %}
+        {% endif %}
+      </div>
+      {% if not i.is_push %}<div class="fx-nbs" data-nb-for="{{ i.id }}"></div>{% endif %}
+    </div>
+    {% endfor %}
+    {% if g.panel.extra_n %}{% if feed.more_link %}<a class="fx-more-link" href="{{ href(typ=g.type_group) }}#verlauf">{{ _("+%(n)s more", n=g.panel.extra_n) }}</a>{% else %}<span class="fx-more-txt">{{ _("+%(n)s more", n=g.panel.extra_n) }}</span>{% endif %}{% endif %}
+    <p class="fx-foot">{% if g.project_id %}<a class="fx-explorer" href="/projects/{{ g.project_id }}">{{ _("Open edge explorer →") }}</a>{% endif %}{% if g.panel.first_id %}<a class="fx-peek" href="/entities/{{ g.panel.first_id }}">{{ _("Peek ▸") }}</a><a href="/graph?focus={{ g.panel.first_id }}&amp;depth=2">{{ _("In the full graph ↗") }}</a>{% endif %}</p>
+  </div>
+</details>
+{% endfor %}
+{% endfor %}
+{% endmacro %}
+{% macro feed_compact(feed) %}
+{% for s in feed.sections %}
+<p class="fx-day">{{ s.label }}</p>
+{% for g in s.groups %}
+{% set tag = "a" if g.first_href else "div" %}
+<{{ tag }} class="fc-row{% if g.pj_idx is not none %} pjb-{{ g.pj_idx }}{% endif %}"{% if g.first_href %} href="{{ g.first_href }}"{% if g.first_external %} target="_blank" rel="noopener noreferrer"{% endif %}{% endif %}>
+  <span class="ev-ico ev-{{ g.type_group }}" aria-hidden="true">{{ ICONS[g.type_group] }}</span>
+  <span class="fc-text" title="{{ g.actor_label }} {{ g.verb }} — {{ g.first_title }}">{% if g.is_new %}<span class="new-dot" title="{{ _("new since your last visit") }}"></span>{% endif %}<b>{{ g.actor_label }}</b> {{ g.verb }} — <span class="fc-first">{{ g.first_title }}</span>{% if g.more_n %}<span class="fc-more"> +{{ g.more_n }}</span>{% endif %}</span>
+  <span class="fx-rel">{{ g.rel }}</span>
+</{{ tag }}>
+{% endfor %}
+{% endfor %}
+{% endmacro %}

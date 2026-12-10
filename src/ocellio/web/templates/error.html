@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — ocellio{% endblock %}
+{% block content %}
+<section class="error-page">
+  <h1>{{ code }}</h1>
+  <p>{{ message }}</p>
+  <p class="muted"><a href="/pulse">{{ _("Back to Pulse") }}</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "_settings_layout.html" %}
+{% block title %}{{ _("Audit") }} — ocellio{% endblock %}
+{% block head_title %}{{ _("Activity log") }}{% endblock %}
+{% block head_lede %}{{ _("Every change in the graph: who changed what, and when.") }}{% endblock %}
+
+{% block settings_body %}
+<p class="muted">{{ _("Append-only event log (newest first).") }} {{ _("Page %(n)s of %(total)s", n=page, total=pages) }} ·
+   {{ ngettext("%(num)s event", "%(num)s events", total) }}</p>
+
+<form class="filter-bar" method="get" action="/audit">
+  <select name="event_type" aria-label="{{ _("Event") }}">
+    <option value="">{{ _("all events") }}</option>
+    {% for et in event_types %}<option value="{{ et }}"{{ ' selected' if et == filter_event_type else '' }}>{{ et }}</option>{% endfor %}
+  </select>
+  <input name="target" type="text" placeholder="{{ _("target") }}" value="{{ filter_target or '' }}">
+  <input name="since" type="date" value="{{ filter_since }}" aria-label="{{ _("Since") }}">
+  <input name="until" type="date" value="{{ filter_until }}" aria-label="{{ _("Until") }}">
+  <button type="submit">{{ _("Filter") }}</button>
+  <a class="btn" href="/audit">{{ _("Reset") }}</a>
+</form>
+
+<div class="tbl-scroll">
+<table class="entities">
+  <thead><tr><th>{{ _("Time") }}</th><th>{{ _("Actor") }}</th><th>{{ _("Event") }}</th><th>{{ _("Target") }}</th><th>{{ _("Context") }}</th><th>{{ _("Source") }}</th></tr></thead>
+  <tbody>
+  {% for e in events %}
+  <tr>
+    <td>{{ e.created_at | dt }}</td>
+    <td>{{ e.actor_name }}</td>
+    <td><code>{{ e.event_type }}</code></td>
+    <td>{% if e.target == 'node' and e.target_id %}<a href="/entities/{{ e.target_id }}">{{ e.target }}:{{ e.target_id[:8] }}</a>
+        {% else %}<span class="muted">{{ e.target }}{% if e.target_id %}:{{ e.target_id[:8] }}{% endif %}</span>{% endif %}</td>
+    <td>{{ e.context }}</td>
+    <td>{{ e.source }}</td>
+  </tr>
+  {% endfor %}
+  {% if not events %}<tr><td colspan="6" class="muted">{{ _("No events match this filter.") }}</td></tr>{% endif %}
+  </tbody>
+</table>
+</div>
+
+<nav class="contexts pager">
+  {% if offset > 0 %}<a href="/audit?event_type={{ filter_event_type or '' }}&target={{ filter_target or '' }}&since={{ filter_since }}&until={{ filter_until }}&offset={{ prev_offset }}&limit={{ limit }}">{{ _("‹ Prev") }}</a>{% endif %}
+  {% if page < pages %}<a href="/audit?event_type={{ filter_event_type or '' }}&target={{ filter_target or '' }}&since={{ filter_since }}&until={{ filter_until }}&offset={{ next_offset }}&limit={{ limit }}">{{ _("Next ›") }}</a>{% endif %}
+</nav>
+{% endblock %}

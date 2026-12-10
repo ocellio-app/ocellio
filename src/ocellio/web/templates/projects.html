@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import gh_badge %}
+{% from "_spark.html" import sparkline %}
+{% block title %}{{ _("Projects") }} — ocellio{% endblock %}
+{% block content %}
+{# Projects v3 (spec 2026-09-29 §5.3): one row per project, by movement like
+   the Puls tiles; styles in explorer.css, no inline styles (CSP). The
+   row is itself a link — the GitHub badge always stays a span inside it. #}
+{% set FRESH = {"fresh": _("active in the last 24 hours"), "days": _("active in the last 14 days"),
+                "stale": _("quiet for longer")} %}
+{% macro last(r) %}<span class="pl-last" title="{{ r.last_line or r.last_quiet }}">{% if r.last_line %}<span class="pl-last-t">{{ r.last_what }}</span><span class="pl-last-rel">· {{ r.last_rel }}</span>{% else %}<span class="pl-last-t">{{ r.last_quiet }}</span>{% endif %}</span>{% endmacro %}
+<div class="shell pv pl">
+  <header class="px-head">
+    <h1>{{ _("Projects") }}</h1>
+    {# Owner 2026-12-08: sort is selectable; the legend line went, the dot
+       explains itself on hover (title) and to screen readers (sr-only). #}
+    {% set SORT_LABELS = [("activity", _("Activity")), ("newest", _("Newest")),
+                          ("oldest", _("Oldest")), ("name", _("Name"))] %}
+    <nav class="chips px-sort" aria-label="{{ _("Sort") }}">
+      {% for key, label in SORT_LABELS %}
+      <a class="chip{% if sort == key %} is-active{% endif %}" href="/projects{% if key != "activity" %}?sort={{ key }}{% endif %}"{% if sort == key %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  {% if rows %}
+  <div class="pl-list">
+    {% for r in rows %}
+    {% if r.id %}
+    <a class="pl-row pjb-{{ r.pj_idx }}" href="{{ r.href }}">
+      <span class="pl-main">
+        <span class="pl-titlerow"><b class="pl-title" title="{{ r.name }}" dir="auto">{{ r.name }}</b><span class="px-fresh dot-{{ r.freshness }}" aria-hidden="true" title="{{ FRESH[r.freshness] }}">●</span><span class="sr-only">{{ FRESH[r.freshness] }}</span>{% if r.context %}<span class="px-tag" title="{{ _("Context %(name)s", name=r.context) }}">{{ r.context }}</span>{% endif %}{% if r.new_n %}<span class="px-new" title="{{ _("%(n)s new since your last visit", n=r.new_n) }}">{{ _("+%(n)s new", n=r.new_n) }}</span>{% endif %}</span>
+        {{ last(r) }}
+        <span class="pl-nums"><span class="pl-num">{{ ngettext("%(num)s entity", "%(num)s entities", r.entity_count) }}</span> · <span class="pl-num">{{ ngettext("%(num)s connection", "%(num)s connections", r.edge_count) }}</span> · <span class="pl-num">⇄ {{ ngettext("%(num)s project", "%(num)s projects", r.links_n) }}</span></span>
+      </span>
+      <span class="pl-spark">{{ sparkline(r.spark) }}</span>
+      <span class="pl-tasks"><span class="pl-segbar" aria-hidden="true">{% for s in r.task_segbar or [] %}<span class="segbar-seg bs-{{ s.state }} {{ s.w_class }}"></span>{% endfor %}</span><span class="pl-taskline" title="{{ r.task_line or _('no tasks') }}">{{ r.task_line or _("no tasks") }}</span></span>
+      <span class="pl-side">{% if r.conn_badge %}{{ gh_badge(r.conn_badge, false) }}{% else %}<span class="px-tag">{{ _("no repository") }}</span>{% endif %}<span class="pl-open">{{ _("Open →") }}</span></span>
+    </a>
+    {% else %}
+    <a class="pl-row pl-orphan" href="{{ r.href }}">
+      <span class="pl-main">
+        <span class="pl-titlerow"><b class="pl-title">{{ _("No project") }}</b></span>
+        {{ last(r) }}
+        <span class="pl-nums"><span class="pl-num">{{ ngettext("%(num)s entity", "%(num)s entities", r.entity_count) }}</span> · <span class="pl-num">{{ ngettext("%(num)s connection", "%(num)s connections", r.edge_count) }}</span></span>
+      </span>
+      <span class="pl-spark" aria-hidden="true"></span>
+      <span class="pl-tasks" aria-hidden="true"></span>
+      <span class="pl-side"><span class="pl-open">{{ _("Open in Knowledge →") }}</span></span>
+    </a>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="pv-card kx-empty">{{ _("No projects yet. An agent creates them over MCP (kind=project).") }}</p>
+  {% endif %}
+</div>
+{% endblock %}
