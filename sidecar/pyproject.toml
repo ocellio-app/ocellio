@@ -11,7 +11,7 @@ dependencies = [
     # transformers 5.24.0 (2026-11-21) removed modeling_attn_mask_utils, which
     # FlagEmbedding imports at startup: the sidecar crashed on every fresh
     # build (one + five, 2026-11-23). Lift once FlagEmbedding supports it.
-    "transformers<5.24",
+    "transformers<5.26",
 ]
 
 [tool.setuptools.packages.find]
